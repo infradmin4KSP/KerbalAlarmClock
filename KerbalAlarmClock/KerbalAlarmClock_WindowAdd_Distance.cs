@@ -37,7 +37,9 @@ namespace KerbalAlarmClock
             GUILayout.Label(strAlarmEventName + " " + Localizer.Format("#LOC_KAC_216"), KACResources.styleAddSectionHeadingNoWrap);
 
             if (KACWorkerGameState.CurrentVessel == null)
-                GUILayout.Label(Localizer.Format("#LOC_KAC_164"));
+            {
+                GUILayout.Label(Localizer.Format("#LOC_KAC_164"), KACResources.styleAddMessageStretch);
+            }
             else
             {
                 if (!(KACWorkerGameState.CurrentVesselTarget is Vessel) && !(KACWorkerGameState.CurrentVesselTarget is ModuleDockingNode))
@@ -125,7 +127,7 @@ namespace KerbalAlarmClock
                     }
 
                     if (strMarginConversion != "")
-                        GUILayout.Label(strMarginConversion, GUILayout.ExpandWidth(true));
+                        GUILayout.Label(strMarginConversion, KACResources.styleAddMessageStretch);
                 }
             }
             GUILayout.EndVertical();
@@ -140,16 +142,15 @@ namespace KerbalAlarmClock
         private Int32 intSelectediTarget = 0;
         private ITargetable tgtSelectedDistance = null;
         private Double dblTargetDistance = 100000;
-        private Int32 intAddDistanceHeight = 272;
+        private const Double dblAddDistanceMinFutureSeconds = 1d;
 
         private void WindowLayout_AddPane_TargetDistance()
         {
-            intAddDistanceHeight = 265;
             GUILayout.BeginVertical();
             GUILayout.Label(strAlarmEventName + " " + Localizer.Format("#LOC_KAC_216"), KACResources.styleAddSectionHeadingNoWrap);
             if (KACWorkerGameState.CurrentVessel == null)
             {
-                GUILayout.Label(Localizer.Format("#LOC_KAC_164"));
+                GUILayout.Label(Localizer.Format("#LOC_KAC_164"), KACResources.styleAddMessageStretch);
                 GUILayout.EndVertical();
                 return;
             }
@@ -163,7 +164,6 @@ namespace KerbalAlarmClock
                 iTargets.Add(KACWorkerGameState.CurrentVessel.orbit.nextPatch.referenceBody);   //Body we will orbit next
             if (intSelectediTarget > iTargets.Count - 1) 
                 intSelectediTarget = 0;
-            intAddDistanceHeight += (iTargets.Count*30);
 
             //Now give the user the choice
             GUILayout.BeginHorizontal();
@@ -196,11 +196,8 @@ namespace KerbalAlarmClock
                     GUILayout.BeginHorizontal();
                     GUILayout.Label(string.Format( "Atmosphere:" + " {0}", (tgtSelectedDistance as CelestialBody).atmosphereDepth), KACResources.styleLabelNoWrap);
                     if (GUILayout.Button(Localizer.Format("#LOC_KAC_277")))
-                    {
                         dblTargetDistance = (tgtSelectedDistance as CelestialBody).atmosphereDepth;
-                    }
                     GUILayout.EndHorizontal();
-                    intAddDistanceHeight += 26;
                 }
             }
 
@@ -214,7 +211,6 @@ namespace KerbalAlarmClock
                 fltOrbits_Distance = GUILayout.HorizontalSlider(fltOrbits_Distance, 1, 20);
                 fltOrbits_Distance = (float)Math.Floor((Decimal)fltOrbits_Distance);
                 GUILayout.EndHorizontal();
-                intAddDistanceHeight += 18;
             }
             
             //What VesselOrbit do we care about
@@ -258,7 +254,8 @@ namespace KerbalAlarmClock
             GUILayout.BeginHorizontal();
             GUILayout.Label(String.Format("{0}:", strDistanceName), KACResources.styleAddHeadingNoWrap, GUILayout.Width(70));
             String strDistance = string.Format("{0:#}m", dblClosestDistance);
-            if (dblClosestDistance > 999) strDistance = string.Format("{0:#.0}km", dblClosestDistance / 1000);
+            if (dblClosestDistance > 999)
+                strDistance = string.Format("{0:#.0}km", dblClosestDistance / 1000);
             GUILayout.Label(strDistance, KACResources.styleAddXferNameNoWrap, GUILayout.Width(90));
             if (!(tgtSelectedDistance is CelestialBody))
             {
@@ -272,7 +269,6 @@ namespace KerbalAlarmClock
             String strMarginConversion = "";
             KSPDateTime eventTime = new KSPDateTime(dblDistanceUT);
             KSPTimeSpan eventInterval = new KSPTimeSpan(dblDistanceUT - KACWorkerGameState.CurrentTime.UT);
-
             KSPDateTime eventAlarm;
             KSPTimeSpan eventAlarmInterval;
             try
@@ -287,13 +283,12 @@ namespace KerbalAlarmClock
                 strMarginConversion = Localizer.Format("#LOC_KAC_214");
             }
 
-            if ((eventTime.UT > KACWorkerGameState.CurrentTime.UT) && strMarginConversion == "")
+            if ((eventTime.UT - KACWorkerGameState.CurrentTime.UT > (tgtSelectedDistance is CelestialBody ? dblAddDistanceMinFutureSeconds : 0d)) && strMarginConversion == "")
             {
                 if (DrawAddAlarm(eventTime, eventInterval, eventAlarmInterval))
                 {
                     KACAlarm newAlarm = new KACAlarm(KACWorkerGameState.CurrentVessel.id.ToString(), strAlarmName, strAlarmNotes,
-                        eventAlarm.UT, timeMargin.UT, AddType,
-                        AddActions);
+                        eventAlarm.UT, timeMargin.UT, AddType, AddActions);
                     newAlarm.TargetObject = KACWorkerGameState.CurrentVesselTarget;
                     newAlarm.ManNodes = KACWorkerGameState.CurrentVessel.patchedConicSolver.maneuverNodes;
 
@@ -308,8 +303,7 @@ namespace KerbalAlarmClock
             }
 
             if (strMarginConversion != "")
-                GUILayout.Label(strMarginConversion, GUILayout.ExpandWidth(true));
-
+                GUILayout.Label(strMarginConversion, KACResources.styleAddMessageStretch);
             GUILayout.EndVertical();
         }
     }

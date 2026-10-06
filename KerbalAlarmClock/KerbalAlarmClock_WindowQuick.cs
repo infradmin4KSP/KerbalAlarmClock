@@ -244,17 +244,11 @@ namespace KerbalAlarmClock
             private void setContent()
             {
                 if (Icon != null && Text != "")
-                {
                     Content = new GUIContent(Text, Icon);
-                }
                 else if (Icon != null)
-                {
                     Content = new GUIContent(Icon);
-                }
                 else
-                {
                     Content = new GUIContent(Text);
-                }
             }
             internal GUIContent Content { get; private set; }
             internal Rect ButtonRect;

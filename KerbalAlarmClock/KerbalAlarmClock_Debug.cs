@@ -2,11 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Linq;
-
 using UnityEngine;
 using KSP;
 using KSPPluginFramework;
-
 using System.Xml.Serialization;
 
 namespace KerbalAlarmClock
@@ -36,16 +34,10 @@ namespace KerbalAlarmClock
 			//    LogFormatted(FlightGlobals.ActiveVessel.orbit.referenceBody + "," + FlightGlobals.ActiveVessel.orbit.closestEncounterBody + "," +
 			//         FlightGlobals.ActiveVessel.orbit.nextPatch.referenceBody + "," + FlightGlobals.ActiveVessel.orbit.nextPatch.closestEncounterBody);
 			//    if (FlightGlobals.ActiveVessel.orbit.ClAppr < FlightGlobals.ActiveVessel.orbit.closestEncounterBody.sphereOfInfluence)
-			//    {
 			//        LogFormatted("SOI Change in :" + (FlightGlobals.ActiveVessel.orbit.nextPatch.StartUT - Planetarium.GetUniversalTime()));
-			//    }
 			//    else
-			//    {
 			//        LogFormatted("Nextpatch in :" + (FlightGlobals.ActiveVessel.orbit.nextPatch.StartUT - Planetarium.GetUniversalTime()));
-			//    }
 			//}
-
-
 
 			//looking for next action on the path use orbit.patchEndTransition - enum of Orbit.PatchTransitionType
 			//  FINAL - fixed orbit no change
@@ -57,11 +49,8 @@ namespace KerbalAlarmClock
 			// orbit.UTsoi - time of next SOI change (base on above transition types - ie if type is final this time can be ignored)
 			//orbit.nextpatch gives you the next orbit and you can read the new SOI!!!
 
-
 			//Maneuver Node
 			//To recreate should only need DeltaV, NodeRotation and UT of Node
-
-
 			//write orbit, next orbit, patchedconicsolver nodes?
 			//see what we need to store for a Maneuver node
 
@@ -95,8 +84,6 @@ namespace KerbalAlarmClock
 			//KerbalEVA[] KerbalEVAObjects = FlightGlobals.FindObjectsOfType(typeof(KerbalEVA)) as KerbalEVA[];
 			//LogFormatted("Kerbal EVA Count: {0}", KerbalEVAObjects.Length);
 
-
-
 			//LogFormatted("Vessels Count: {0}", FlightGlobals.Vessels.Count);
 			//foreach (Vessel v in FlightGlobals.Vessels)
 			//{
@@ -104,7 +91,6 @@ namespace KerbalAlarmClock
 			//    foreach (ProtoCrewMember CM in pCM)
 			//    {
 			//        LogFormatted("{2}({1})-{0}", CM.name,v.vesselType,v.vesselName);
-
 			//    }
 			//}
 
@@ -132,7 +118,6 @@ namespace KerbalAlarmClock
 			//        strLine += String.Format("period-{0},", cbTemp.orbit.period.ToString());
 			//    }
 			//    catch (Exception) { }
-
 			//    try
 			//    {
 			//        strLine += String.Format("tA-{0},", cbTemp.orbit.trueAnomaly);
@@ -148,17 +133,14 @@ namespace KerbalAlarmClock
 			//        strLine += String.Format("LAN-{0},", cbTemp.orbit.LAN);
 			//    }
 			//    catch (Exception) { }
-
 			//    LogFormatted(strLine);
 			//}
-
 
 			//LogFormatted("window textcolor r:{0}", KACResources.styleWindow.normal.textColor.r.ToString());
 			//byte[] b = KSP.IO.IOUtils.SerializeToBinary(FlightGlobals.ActiveVessel.orbit);
 			//bw.Write(b);
 			//bw.Close();
 			//KSP.IO.BinaryWriter bw = KSP.IO.BinaryWriter.CreateForType<KerbalAlarmClock>("testfile.bin");
-			
 
 			//LogFormatted(scrollPosition.ToString());
 			//Print each of the vessels UTSOI
@@ -166,7 +148,6 @@ namespace KerbalAlarmClock
 			//{
 			//    LogFormatted("{0}-{1}", tmpVessel.vesselName, tmpVessel.orbit.UTsoi.ToString());            
 			//}
-
 			
 			//LogFormatted(FlightGlobals.ActiveVessel.id.ToString());
 
@@ -180,8 +161,6 @@ namespace KerbalAlarmClock
 			//WriteManeuverFile(FlightGlobals.ActiveVessel.patchedConicSolver.maneuverNodes,"Debug/Nodes.txt");
 		}
 
-
-
 			//Orbit activeOrbit = FlightGlobals.fetch.activeVessel.orbit;
 			//Orbit targetOrbit = (FlightGlobals.fetch.VesselTarget as Vessel).orbit;
 			//Vector3d activePosition = activeOrbit.getRelativePositionAtUT(Planetarium.GetUniversalTime());
@@ -190,21 +169,13 @@ namespace KerbalAlarmClock
 
 			//LogFormatted("AN:{0}", timeToAN.ToString());
 
-
-
 		//private double CalcAngleToAscendingNode(Vector3d position, Orbit origin, Orbit target)
 		//{
 		//    double angleToNode = 0d;
-
 		//    if (origin.inclination < 90)
-		//    {
 		//        angleToNode = CalcPhaseAngle(position, GetAscendingNode(origin, target));
-		//    }
 		//    else
-		//    {
 		//        angleToNode = 360 - CalcPhaseAngle(position, GetAscendingNode(origin, target));
-		//    }
-
 		//    return angleToNode;
 		//}
 
@@ -217,19 +188,14 @@ namespace KerbalAlarmClock
 		//{
 		//    double phaseAngle = Vector3d.Angle(target, origin);
 		//    if (Vector3d.Angle(Quaternion.AngleAxis(90, Vector3d.forward) * origin, target) > 90)
-		//    {
 		//        phaseAngle = 360 - phaseAngle;
-		//    }
 		//    return (phaseAngle + 360) % 360;
 		//}
-
-
 
 		//private double CalcTimeToNode(Orbit origin, double angleToNode)
 		//{
 		//    return (origin.period / 360d) * angleToNode;
 		//}
-
 
 		//Double UTStart = 0;
 		//DateTime TransStart;
@@ -247,12 +213,9 @@ namespace KerbalAlarmClock
 		{
 			if (StartIndex == EndIndex)
 				return 0;
-
 			Double StartRate = TimeWarp.fetch.warpRates[StartIndex];
 			Double EndRate = TimeWarp.fetch.warpRates[EndIndex];
-
 			Double TimeAtEach = 1/((EndRate - 1) - StartRate);
-
 			Double UT = 0;
 			for (int interval = (Int32)StartRate + 1; interval < (Int32)EndRate; interval++)
 			{
@@ -287,7 +250,6 @@ namespace KerbalAlarmClock
 			GUILayout.Label("test3:");
 			GUILayout.Label("test4:");
 
-
 			GUILayout.Label("dblTest:");
 
 			GUILayout.EndVertical();
@@ -300,11 +262,8 @@ namespace KerbalAlarmClock
 
 			dblTest = Convert.ToDouble(GUILayout.TextField(dblTest.ToString()));
 
-
-
             GUILayout.Label("Screen.height:" + Screen.height);
-            GUILayout.Label("AddXFER:" + intAddXferHeight);
-
+            //GUILayout.Label("AddXFER:" + intAddXferHeight);
 
             GUILayout.EndVertical();
 			GUILayout.EndHorizontal();

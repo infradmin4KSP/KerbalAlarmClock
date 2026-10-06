@@ -328,7 +328,6 @@ namespace KerbalAlarmClock
             }
             else
             {
-                //{
                 //Do for Blizzy's Toolbar
                 String TexturePath = "";
                 String BigTexturePath = "";
@@ -437,8 +436,10 @@ namespace KerbalAlarmClock
         private Int32 intPaneWindowWidth = 380;
         private Int32 intSettingsPaneWindowWidth = 420;
         private Int32 intAddPaneWindowWidth = 348;
+        private const Int32 intAddWindowMinimumHeight = 215;
+        private Int32 intAddWindowHeightLatch = 0;
+        private Int32 intAddMessagesWindowHeightLatch = 0;
         private Int32 AddWindowHeight;
-        private Int32 EarthWindowHeight = 216;
         private Int32 QuickWindowHeight = 28;
         private Int32 intMainWindowHeightLatch = 0;
         private Int32 intAlarmListHeightLatch = 0;
@@ -502,11 +503,8 @@ namespace KerbalAlarmClock
             }
             if (KerbalAlarmClock.settings.SelectedSkin != Settings.DisplaySkin.Default)
                 MainWindowPos.height -= 8;
-
             if (settings.ShowEarthTime)
-            {
                 MainWindowPos.height += intMainWindowEarthTimeHeight;
-            }
             //Dynamic height: latch wins (content+5.5, scale-proof); model = first-frame default
             MainWindowPos.height = intMainWindowHeightLatch > 0 ? intMainWindowHeightLatch : MainWindowPos.height;
             MainWindowPos = MainWindowPos.ClampToScreen(new RectOffset(0, 0, -25, 0), settings.UIScaleOverride ? settings.UIScaleValue : GameSettings.UI_SCALE);
@@ -522,11 +520,13 @@ namespace KerbalAlarmClock
 
                 bool showDelOnLeft = WindowPosByActiveScene.x + WindowPosByActiveScene.width > Screen.width - 300;
                 winConfirmAlarmDelete.windowRect = GetChildWindowRect(WindowPosByActiveScene, WindowPosByActiveScene.y, 300, 140, ref showDelOnLeft, settings.WindowChildPosBelow);
-                ClickThruBlocker.GUILayoutWindow(winConfirmAlarmDelete.windowID,
-                    winConfirmAlarmDelete.windowRect,
-                    winConfirmAlarmDelete.FillWindow, Localizer.Format("#LOC_KAC_29"), KACResources.styleWindow);
+                ClickThruBlocker.GUILayoutWindow(winConfirmAlarmDelete.windowID, winConfirmAlarmDelete.windowRect, winConfirmAlarmDelete.FillWindow, Localizer.Format("#LOC_KAC_29"), KACResources.styleWindow);
             }
             //Do we have anything to show in the right pane
+            if (!_ShowAddPane && !_ShowEarthAlarm)
+                intAddWindowHeightLatch = 0;
+            if (!_ShowAddMessages)
+                intAddMessagesWindowHeightLatch = 0;
             if (_ShowSettings)
             {
                 _WindowSettingsRect = ClickThruBlocker.GUILayoutWindow(_WindowSettingsID, GetChildWindowRect(WindowPosByActiveScene, WindowPosByActiveScene.y, intSettingsPaneWindowWidth,
@@ -534,64 +534,38 @@ namespace KerbalAlarmClock
             }
             else if (_ShowAddPane)
             {
-                switch (AddType)
-                {
-                    case KACAlarm.AlarmTypeEnum.Raw:
-                        AddWindowHeight = 242; break;
-                    case KACAlarm.AlarmTypeEnum.Maneuver:
-                    case KACAlarm.AlarmTypeEnum.SOIChange:
-                        AddWindowHeight = 170; break;
-                    case KACAlarm.AlarmTypeEnum.Apoapsis:
-                    case KACAlarm.AlarmTypeEnum.Periapsis:
-                        AddWindowHeight = 200; break;
-                    case KACAlarm.AlarmTypeEnum.AscendingNode:
-                    case KACAlarm.AlarmTypeEnum.DescendingNode:
-                    case KACAlarm.AlarmTypeEnum.LaunchRendevous:
-                        AddWindowHeight = 230; break;
-                    case KACAlarm.AlarmTypeEnum.Transfer:
-                    case KACAlarm.AlarmTypeEnum.TransferModelled:
-                        AddWindowHeight = intAddXferHeight; break;
-                    case KACAlarm.AlarmTypeEnum.Closest:
-                        AddWindowHeight = 252; break;
-                    case KACAlarm.AlarmTypeEnum.Distance:
-                        AddWindowHeight = intAddDistanceHeight; break;
-                    case KACAlarm.AlarmTypeEnum.Crew:
-                        AddWindowHeight = intAddCrewHeight; break;
-                    case KACAlarm.AlarmTypeEnum.Contract:
-                    case KACAlarm.AlarmTypeEnum.ContractAuto:
-                        AddWindowHeight = 400; break;
-                    case KACAlarm.AlarmTypeEnum.ScienceLab:
-                        AddWindowHeight = intAddScienceLabHeight; break;
-                    default: AddWindowHeight = 250; break;
-                }
-                AddWindowHeight += intHeight_AddWindowCommon;
-                AddWindowHeight += intHeight_AddWindowRepeat;
-                AddWindowHeight += intHeight_AddWindowKER;
-
+                if (AddType == KACAlarm.AlarmTypeEnum.Maneuver)
+                    intAddFutureManeuverNodeIndex = FindFutureManeuverNodeIndex();
+                if (AddType == KACAlarm.AlarmTypeEnum.AscendingNode || AddType == KACAlarm.AlarmTypeEnum.DescendingNode || AddType == KACAlarm.AlarmTypeEnum.LaunchRendevous)
+                    blnAddNodesTargetCompatible = CheckAddNodesTargetCompatibility();
+                AddWindowHeight = Math.Max(intAddWindowMinimumHeight, intAddWindowHeightLatch);
+                //Clamp the height here so that the scroll bar will show if needed
                 if (AddType == KACAlarm.AlarmTypeEnum.Transfer || AddType == KACAlarm.AlarmTypeEnum.TransferModelled)
-                {
-                    //Clamp the height here so that the scroll bar will show if needed
                     AddWindowHeight = Mathf.Clamp(AddWindowHeight, 0, Screen.height);
-                }
 
                 _WindowAddRect = ClickThruBlocker.GUILayoutWindow(_WindowAddID, GetChildWindowRect(WindowPosByActiveScene, WindowPosByActiveScene.y, intAddPaneWindowWidth,
                     AddWindowHeight, ref _ShowAddPaneOnLeft, settings.WindowChildPosBelow), FillAddWindow, Localizer.Format("#LOC_KAC_31"), KACResources.styleWindow);
 
                 if (_ShowAddMessages)
                 {
-                    _WindowAddMessagesRect = ClickThruBlocker.GUILayoutWindow(_WindowAddMessagesID, new Rect(_WindowAddRect.x + _WindowAddRect.width, _WindowAddRect.y, 200, AddWindowHeight), FillAddMessagesWindow, "");
+                    Int32 messagesWindowHeight = Math.Max(Mathf.CeilToInt(_WindowAddRect.height), intAddMessagesWindowHeightLatch);
+                    _WindowAddMessagesRect = ClickThruBlocker.GUILayoutWindow(_WindowAddMessagesID, new Rect(_WindowAddRect.x + _WindowAddRect.width,
+                        _WindowAddRect.y, 200, messagesWindowHeight), FillAddMessagesWindow, "", KACResources.styleWindow);
                 }
             }
             else if (_ShowEarthAlarm)
             {
-                float _WindowEarthTop = WindowPosByActiveScene.y + WindowPosByActiveScene.height - EarthWindowHeight;
-                if (EarthWindowHeight > MainWindowPos.height) _WindowEarthTop = WindowPosByActiveScene.y;
+                Int32 earthWindowHeight = Math.Max(intAddWindowMinimumHeight, intAddWindowHeightLatch);
+                float _WindowEarthTop = WindowPosByActiveScene.y + WindowPosByActiveScene.height - earthWindowHeight;
+                if (earthWindowHeight > MainWindowPos.height)
+                    _WindowEarthTop = WindowPosByActiveScene.y;
                 _WindowEarthAlarmRect = ClickThruBlocker.GUILayoutWindow(_WindowEarthAlarmID, GetChildWindowRect(WindowPosByActiveScene, _WindowEarthTop, intAddPaneWindowWidth,
-                    EarthWindowHeight, ref _ShowEarthAlarmOnLeft, settings.WindowChildPosBelow), FillEarthAlarmWindow, Localizer.Format("#LOC_KAC_32"), KACResources.styleWindow);
+                    earthWindowHeight, ref _ShowEarthAlarmOnLeft, settings.WindowChildPosBelow), FillEarthAlarmWindow, Localizer.Format("#LOC_KAC_32"), KACResources.styleWindow);
                 if (_ShowAddMessages)
                 {
+                    Int32 messagesWindowHeight = Math.Max(Mathf.CeilToInt(_WindowEarthAlarmRect.height), intAddMessagesWindowHeightLatch);
                     _WindowAddMessagesRect = ClickThruBlocker.GUILayoutWindow(_WindowAddMessagesID, new Rect(_WindowEarthAlarmRect.x + _WindowEarthAlarmRect.width,
-                        _WindowEarthAlarmRect.y, 200, EarthWindowHeight), FillAddMessagesWindow, "");
+                        _WindowEarthAlarmRect.y, 200, messagesWindowHeight), FillAddMessagesWindow, "", KACResources.styleWindow);
                 }
             }
             else if (_ShowEditPane)
@@ -650,9 +624,7 @@ namespace KerbalAlarmClock
                 }
                 //if its on the left then change the left value
                 if (ShowingOnLeft)
-                {
                     rectReturn.x = rectParent.x - width;
-                }
                 //    LeftEdge = WindowPosByActiveScene.x - intPaneWindowWidth;)
             }
             else
@@ -694,16 +666,18 @@ namespace KerbalAlarmClock
 
                 //Set the Start and end valued
                 audioIndicatorEnd = 1f; audioIndicatorStart = 0f;
-                if (!audioIndicatorFadeIn) { audioIndicatorEnd = 0f; audioIndicatorStart = 1f; }
+                if (!audioIndicatorFadeIn)
+                {
+                    audioIndicatorEnd = 0f;
+                    audioIndicatorStart = 1f;
+                }
 
                 //Work out the new value - Lerping over time between 0 and 1
                 audioIndicatorValue = Mathf.Lerp(audioIndicatorStart, audioIndicatorEnd, Mathf.Clamp01((Time.time - audioIndicatorStartTime) / audioIndicatorPulseTime));
                 //Change the GUI draw color
                 GUI.color = new Color(1, 1, 1, audioIndicatorValue);
                 if (GUI.Button(new Rect(-1, 3, 28, 16), new GUIContent(KACResources.btnActionSound, "Click to stop sound."), GUIStyle.none))
-                {
                     audioController.Stop();
-                }
                 //Change it back to normal
                 GUI.color = new Color(1, 1, 1, 1);
             }
@@ -744,19 +718,16 @@ namespace KerbalAlarmClock
             if (settings.AlarmAddContractAutoOffered != Settings.AutoContractBehaviorEnum.None ||
                 settings.AlarmAddContractAutoActive != Settings.AutoContractBehaviorEnum.None)
             {
-                String ContractTip = Localizer.Format("#LOC_KAC_38") +
-                    "\r\n";
+                String ContractTip = Localizer.Format("#LOC_KAC_38") + "\n";
                 if (settings.AlarmAddContractAutoOffered == Settings.AutoContractBehaviorEnum.Next)
                     ContractTip += Localizer.Format("#LOC_KAC_39");
                 else if (settings.AlarmAddContractAutoOffered == Settings.AutoContractBehaviorEnum.All)
                     ContractTip += Localizer.Format("#LOC_KAC_40");
 
                 if (settings.AlarmAddContractAutoActive == Settings.AutoContractBehaviorEnum.Next)
-                    ContractTip += (ContractTip.Contains("\r\n") ? " and " : "") +
-                        Localizer.Format("#LOC_KAC_41");
+                    ContractTip += (ContractTip.Contains("\r\n") ? " and " : "") + Localizer.Format("#LOC_KAC_41");
                 else if (settings.AlarmAddContractAutoActive == Settings.AutoContractBehaviorEnum.All)
-                    ContractTip += (ContractTip.Contains("\r\n") ? " and " : "") +
-                        Localizer.Format("#LOC_KAC_42");
+                    ContractTip += (ContractTip.Contains("\r\n") ? " and " : "") + Localizer.Format("#LOC_KAC_42");
 
                 GUIContent XferIcon = new GUIContent(KACResources.iconContract, ContractTip);
                 GUILayout.Label(XferIcon, KACResources.styleFlagIcon);
@@ -781,16 +752,12 @@ namespace KerbalAlarmClock
                     SOITooltip = Localizer.Format("#LOC_KAC_45");
                 if (settings.AlarmAddSOIAuto)
                 {
-                    if (SOITooltip != "") SOITooltip += "\r\n";
+                    if (SOITooltip != "") SOITooltip += "\n";
                     SOITooltip += Localizer.Format("#LOC_KAC_46");
                     //if (settings.AlarmCatchSOIChange)
-                    //{
                     //    SOITooltip += "-plus catchall";
-                    //}
                     if (settings.AlarmAddSOIAuto_ExcludeEVA)
-                    {
                         SOITooltip += Localizer.Format("#LOC_KAC_47");
-                    }
                     if (settings.AlarmAddSOIAuto_ExcludeDebris)
                     {
                         if (!SOITooltip.Contains(Localizer.Format("#LOC_KAC_48")))
@@ -798,8 +765,10 @@ namespace KerbalAlarmClock
                         else
                             SOITooltip += Localizer.Format("#LOC_KAC_50");
                     }
-                    if (settings.AlarmOnSOIChange_Action.Warp == AlarmActions.WarpEnum.PauseGame) SOITooltip += " (Pause Action)";
-                    else if (settings.AlarmOnSOIChange_Action.Warp == AlarmActions.WarpEnum.KillWarp) SOITooltip += " (Warp Kill Action)";
+                    if (settings.AlarmOnSOIChange_Action.Warp == AlarmActions.WarpEnum.PauseGame)
+                        SOITooltip += " (Pause Action)";
+                    else if (settings.AlarmOnSOIChange_Action.Warp == AlarmActions.WarpEnum.KillWarp)
+                        SOITooltip += " (Warp Kill Action)";
                 }
                 GUIContent SOIIcon = new GUIContent(KACResources.iconSOI, SOITooltip);
                 GUILayout.Label(SOIIcon, KACResources.styleFlagIcon);
@@ -810,7 +779,6 @@ namespace KerbalAlarmClock
                 String strTooltip = Localizer.Format("#LOC_KAC_51");
                 if (settings.AlarmAddManAuto_andRemove)
                     strTooltip += " " + Localizer.Format("#LOC_KAC_52");
-
                 GUIContent ManIcon = new GUIContent(KACResources.iconMNode, strTooltip);
                 GUILayout.Label(ManIcon, KACResources.styleFlagIcon);
             }
@@ -892,7 +860,8 @@ namespace KerbalAlarmClock
 
             //Work out the right text and tooltip and display the button as a label
             DateStringFormatsEnum MainClockFormat = DateStringFormatsEnum.DateTimeFormat;
-            if (settings.DateTimeFormat == DateStringFormatsEnum.TimeAsUT) MainClockFormat = DateStringFormatsEnum.TimeAsUT;
+            if (settings.DateTimeFormat == DateStringFormatsEnum.TimeAsUT)
+                MainClockFormat = DateStringFormatsEnum.TimeAsUT;
             GUIContent contCurrentTime = new GUIContent(KACWorkerGameState.CurrentTime.ToStringStandard(MainClockFormat), Localizer.Format("#LOC_KAC_62"));
             GUILayout.FlexibleSpace();
             if (GUILayout.Button(contCurrentTime, KACResources.styleContentNoWrap))
@@ -912,9 +881,7 @@ namespace KerbalAlarmClock
             {
                 GUILayout.BeginHorizontal();
                 if (GUILayout.Button(new GUIContent(Localizer.Format("#LOC_KAC_63"), Localizer.Format("#LOC_KAC_64")), KACResources.styleHeadingEarth))
-                {
                     settings.ShowEarthTime = !settings.ShowEarthTime;
-                }
                 GUILayout.FlexibleSpace();
                 GUILayout.Label(DateTime.Now.ToLongTimeString(), KACResources.styleContentEarthNoWrap);
                 if (DrawToggle(ref _ShowEarthAlarm, new GUIContent(KACResources.btnAdd, Localizer.Format("#LOC_KAC_57")), KACResources.styleSmallButton) && _ShowEarthAlarm)
@@ -980,9 +947,7 @@ namespace KerbalAlarmClock
                 {
                     //Bypass for 1.4.1 as this kills the game cursor on linux
                     if (Application.platform != RuntimePlatform.LinuxPlayer)
-                    {
                         SetCustomCursor(ref cursorWidth, KACResources.curResizeWidth);
-                    }
 
                     //watch for mousedown
                     if (Event.current.type == EventType.MouseDown && Event.current.button == 0)
@@ -995,30 +960,32 @@ namespace KerbalAlarmClock
                 {
                     //Bypass for 1.4.1 as this kills the game cursor on linux
                     if (Application.platform != RuntimePlatform.LinuxPlayer)
-                    {
                         ClearCustomCursor(ref cursorWidth);
-                    }
                 }
             }
 
             //if (!resizingWidth)
             //{
             //    //if in dragrect
-            //    if (dragHandleWidth.Contains(mousePosition)) 
+            //    if (dragHandleWidth.Contains(mousePosition))
             //    {
             //        SetCustomCursor(ref cursorWidth, KACResources.curResizeWidth);
-
             //        //watch for mousedown
-            //        if (Event.current.type == EventType.mouseDown && Event.current.button == 0) {
+            //        if (Event.current.type == EventType.mouseDown && Event.current.button == 0)
+            //        {
             //            LogFormatted_DebugOnly("Resize Width Start");
             //            resizingWidth = true;
             //        }
-            //    } else {
+            //    }
+            //    else
+            //    {
             //        ClearCustomCursor(ref cursorWidth);
             //    }
-            //} else {
+            //}
+            //else
+            //{
             //    //if we are dragging then set the width
-            //    WindowPosByActiveScene = new Rect(WindowPosByActiveScene) { width = (mousePosition.x - WindowPosByActiveScene.x).Clamp(intMainWindowWidth,1000) };
+            //    WindowPosByActiveScene = new Rect(WindowPosByActiveScene) { width = (mousePosition.x - WindowPosByActiveScene.x).Clamp(intMainWindowWidth, 1000) };
             //}
         }
 
@@ -1117,7 +1084,8 @@ namespace KerbalAlarmClock
                 intListHeight += intAlarmListHeightPad;
             if (intListHeight < intMainWindowAlarmListItemHeight)
                 intListHeight = intMainWindowAlarmListItemHeight;
-            scrollPosition = GUILayout.BeginScrollView(scrollPosition, false, false, KACResources.styleScrollH, blnScrollCapped ? KACResources.styleScrollV : KACResources.styleScrollVThin, KACResources.styleScrollViewBox, GUILayout.Height(intListHeight));
+            scrollPosition = GUILayout.BeginScrollView(scrollPosition, false, blnScrollCapped, KACResources.styleScrollH,
+                blnScrollCapped ? KACResources.styleScrollV : KACResources.styleScrollVThin, KACResources.styleScrollViewBox, GUILayout.Height(intListHeight));
 
             float fltListContentTop = GUILayoutUtility.GetRect(0, 1).y;
 
@@ -1143,16 +1111,10 @@ namespace KerbalAlarmClock
             for (int i = 0, iAlarmCount = alarms.Count; i < iAlarmCount; i++)
             {
                 if (!blnFilterToVessel)
-                {
                     alarmsDisplayed.Add(alarms[i]);
-                }
                 else
-                {
                     if (strCurrentVesselID != null && alarms[i].VesselID == strCurrentVesselID)
-                    {
                         alarmsDisplayed.Add(alarms[i]);
-                    }
-                }
             }
             alarmsDisplayed.Sort(delegate (KACAlarm a, KACAlarm b) { return a.AlarmTimeUT.CompareTo(b.AlarmTimeUT); });
 
@@ -1411,9 +1373,7 @@ namespace KerbalAlarmClock
                     }
                 }
                 if ((alarmEdit == tmpAlarm) && _ShowEditPane)
-                {
                     GUILayout.Label(new GUIContent(KACResources.iconEdit, Localizer.Format("#LOC_KAC_69")), KACResources.styleLabelWarp);
-                }
                 if (tmpAlarm.PauseGame)
                 {
                     GUILayout.Label(new GUIContent(KACResources.GetPauseListIcon(tmpAlarm.WarpInfluence), Localizer.Format("#LOC_KAC_70")), KACResources.styleLabelWarp);
@@ -1430,7 +1390,6 @@ namespace KerbalAlarmClock
                 {
                     GUILayout.Label(new GUIContent(KACResources.iconNone), KACResources.styleLabelWarp);
                 }
-
                 if (GUILayout.Button(new GUIContent(KACResources.btnRedCross, Localizer.Format("#LOC_KAC_73")), KACResources.styleRedCrossButton, GUILayout.MaxWidth(20), GUILayout.MaxHeight(20)))
                     blnReturn = true;
                 GUILayout.Space(3);
@@ -1487,78 +1446,7 @@ namespace KerbalAlarmClock
         /// <summary>
         /// Layout of Common Parts of every alarm
         /// </summary>
-        //private void WindowLayout_CommonFields2(ref String strName, ref Boolean blnAttachVessel, ref KACAlarm.AlarmActionEnum Action, ref KACTimeStringArray Margin, KACAlarm.AlarmTypeEnum TypeOfAlarm, Int32 WindowHeight)
-        //{
-        //    //Two Columns
-        //    String strTitle = "";
-        //    switch (TypeOfAlarm)
-        //    {
-        //        case KACAlarm.AlarmTypeEnum.Raw: strTitle = "Raw Time"; break;
-        //        case KACAlarm.AlarmTypeEnum.Maneuver: strTitle = "Maneuver Node"; break;
-        //        case KACAlarm.AlarmTypeEnum.SOIChange: strTitle = "SOI Change"; break;
-        //        case KACAlarm.AlarmTypeEnum.Transfer: strTitle = "Transfer Window"; break;
-        //        case KACAlarm.AlarmTypeEnum.TransferModelled: strTitle = "Transfer Window"; break;
-        //        case KACAlarm.AlarmTypeEnum.Apoapsis: strTitle = "Apoapsis"; break;
-        //        case KACAlarm.AlarmTypeEnum.Periapsis: strTitle = "Periapsis"; break;
-        //        case KACAlarm.AlarmTypeEnum.AscendingNode: strTitle = "Ascending Node"; break;
-        //        case KACAlarm.AlarmTypeEnum.DescendingNode: strTitle = "Descending Node"; break;
-        //        case KACAlarm.AlarmTypeEnum.LaunchRendevous: strTitle = "Launch Ascent"; break;
-        //        case KACAlarm.AlarmTypeEnum.Closest: strTitle = "Closest Approach"; break;
-        //        case KACAlarm.AlarmTypeEnum.Distance: strTitle = "Target Distance"; break;
-        //        case KACAlarm.AlarmTypeEnum.Crew: strTitle = "Crew"; break;
-        //        case KACAlarm.AlarmTypeEnum.EarthTime: strTitle = "Earth Time"; break;
-        //        case KACAlarm.AlarmTypeEnum.Contract: strTitle = "Contract"; break;
-        //        default: strTitle = "Raw Time"; break;
-        //    }
-        //    strTitle += " Alarm - Common Properties";
-        //    GUILayout.Label(strTitle, KACResources.styleAddSectionHeading);
-        //    GUILayout.BeginVertical(KACResources.styleAddFieldAreas, GUILayout.Height(WindowHeight));
-
-        //    if (KACWorkerGameState.CurrentGUIScene == GameScenes.TRACKSTATION)
-        //    {
-        //        GUILayout.BeginHorizontal();
-        //        GUILayout.Label("Selected Vessel:", KACResources.styleAddHeading);
-        //        String strVesselName = "No Selected Vessel";
-        //        if (KACWorkerGameState.CurrentVessel != null) strVesselName = KACWorkerGameState.CurrentVessel.vesselName;
-        //        GUILayout.Label(strVesselName, KACResources.styleLabelWarning);
-        //        GUILayout.EndHorizontal();
-        //    }
-
-        //    GUILayout.BeginHorizontal();
-        //    GUILayout.Label("Alarm:", KACResources.styleAddHeading, GUILayout.Width(60));
-        //    strName = GUILayout.TextField(strName, KACResources.styleAddField, GUILayout.MaxWidth(200)).Replace("|", "");
-
-        //    GUIContent guiBtnMessages = new GUIContent(KACResources.btnChevRight, "Show Extra Details");
-        //    if (_ShowAddMessages) guiBtnMessages = new GUIContent(KACResources.btnChevLeft, "Hide Details");
-        //    if (GUILayout.Button(guiBtnMessages, KACResources.styleSmallButton))
-        //        _ShowAddMessages = !_ShowAddMessages;
-        //    GUILayout.EndHorizontal();
-
-        //    if (ScenesForAttachOption.Contains(KACWorkerGameState.CurrentGUIScene) && TypesForAttachOption.Contains(TypeOfAlarm)
-        //        && KACWorkerGameState.CurrentVessel != null)
-        //    {
-        //        GUILayout.BeginHorizontal();
-        //        GUILayout.Space(15);
-        //        DrawCheckbox(ref blnAttachVessel, "Attach to Active Vessel");
-        //        GUILayout.EndHorizontal();
-        //    }
-
-        //    //Full width one under the two columns for the kill time warp
-        //    DrawAlarmActionChoice3(ref Action, "Action:", 70 ,38);
-
-        //    if (TypeOfAlarm != KACAlarm.AlarmTypeEnum.Raw && TypeOfAlarm != KACAlarm.AlarmTypeEnum.EarthTime && TypeOfAlarm != KACAlarm.AlarmTypeEnum.Crew && TypeOfAlarm != KACAlarm.AlarmTypeEnum.ScienceLab)
-        //    {
-        //        DrawTimeEntry(ref Margin, KACTimeStringArray.TimeEntryPrecisionEnum.Hours, "Margin:", 60);
-        //    }
-
-        //    GUILayout.EndVertical();
-        //}
-        //internal Int32 AddAlarmRepeat = 3;
-
-        /// <summary>
-        /// Layout of Common Parts of every alarm
-        /// </summary>
-        private void WindowLayout_CommonFields3(ref String strName, ref Boolean blnAttachVessel, ref AlarmActions Actions, ref KACTimeStringArray Margin, KACAlarm.AlarmTypeEnum TypeOfAlarm, Int32 WindowHeight)
+        private void WindowLayout_CommonFields3(ref String strName, ref Boolean blnAttachVessel, ref AlarmActions Actions, ref KACTimeStringArray Margin, KACAlarm.AlarmTypeEnum TypeOfAlarm)
         {
             //Two Columns
             String strTitle = "";
@@ -1585,7 +1473,7 @@ namespace KerbalAlarmClock
 
             strTitle += " " + Localizer.Format("#LOC_KAC_79");
             GUILayout.Label(strTitle, KACResources.styleAddSectionHeadingNoWrap);
-            GUILayout.BeginVertical(KACResources.styleAddFieldAreas, GUILayout.Height(WindowHeight));
+            GUILayout.BeginVertical(KACResources.styleAddFieldAreas);
             GUILayout.Space(4);
 
             if (KACWorkerGameState.CurrentGUIScene == GameScenes.TRACKSTATION)
@@ -1593,7 +1481,8 @@ namespace KerbalAlarmClock
                 GUILayout.BeginHorizontal();
                 GUILayout.Label(Localizer.Format("#LOC_KAC_80"), KACResources.styleAddHeading);
                 String strVesselName = Localizer.Format("#LOC_KAC_81");
-                if (KACWorkerGameState.CurrentVessel != null) strVesselName = KACWorkerGameState.CurrentVessel.vesselName;
+                if (KACWorkerGameState.CurrentVessel != null)
+                    strVesselName = KACWorkerGameState.CurrentVessel.vesselName;
                 GUILayout.Label(strVesselName, KACResources.styleLabelWarning);
                 GUILayout.EndHorizontal();
             }
@@ -1603,13 +1492,13 @@ namespace KerbalAlarmClock
             strName = TruncateInput(GUILayout.TextField(strName, KACResources.styleAddField, GUILayout.MinWidth(0)).Replace("|", ""), 120);
 
             GUIContent guiBtnMessages = new GUIContent(KACResources.btnChevRight, Localizer.Format("#LOC_KAC_83"));
-            if (_ShowAddMessages) guiBtnMessages = new GUIContent(KACResources.btnChevLeft, Localizer.Format("#LOC_KAC_84"));
+            if (_ShowAddMessages)
+                guiBtnMessages = new GUIContent(KACResources.btnChevLeft, Localizer.Format("#LOC_KAC_84"));
             if (GUILayout.Button(guiBtnMessages, KACResources.styleSmallButton))
                 _ShowAddMessages = !_ShowAddMessages;
             GUILayout.EndHorizontal();
 
-            if (ScenesForAttachOption.Contains(KACWorkerGameState.CurrentGUIScene) && TypesForAttachOption.Contains(TypeOfAlarm)
-                && KACWorkerGameState.CurrentVessel != null)
+            if (ScenesForAttachOption.Contains(KACWorkerGameState.CurrentGUIScene) && TypesForAttachOption.Contains(TypeOfAlarm) && KACWorkerGameState.CurrentVessel != null)
             {
                 GUILayout.BeginHorizontal();
                 GUILayout.Space(15);
@@ -1868,6 +1757,11 @@ namespace KerbalAlarmClock
 
         internal Boolean DrawRadioList(Boolean Horizontal, ref Int32 Selected, params String[] Choices)
         {
+            return DrawRadioList(Horizontal, ref Selected, KACResources.styleCheckboxLabel, Choices);
+        }
+
+        internal Boolean DrawRadioList(Boolean Horizontal, ref Int32 Selected, GUIStyle LabelStyle, params String[] Choices)
+        {
             Int32 InitialChoice = Selected;
 
             if (Horizontal)
@@ -1882,7 +1776,7 @@ namespace KerbalAlarmClock
                 if (GUILayout.Toggle((intChoice == Selected), "", KACResources.styleCheckbox))
                     Selected = intChoice;
                 //button that looks like a label
-                if (GUILayout.Button(Choices[intChoice], KACResources.styleCheckboxLabel))
+                if (GUILayout.Button(Choices[intChoice], LabelStyle))
                     Selected = intChoice;
                 GUILayout.EndHorizontal();
             }
@@ -1933,6 +1827,7 @@ namespace KerbalAlarmClock
         //    GUILayout.EndHorizontal();
         //    return blnReturn;
         //}
+
         //public Boolean DrawAlarmActionChoice2(ref KACAlarm.AlarmActionEnum Choice, String LabelText, Int32 LabelWidth)
         //{
         //    Boolean blnReturn = false;
@@ -2133,16 +2028,16 @@ namespace KerbalAlarmClock
         {
             //int Selection = (KACWorkerGameState.CurrentGUIScene != GameScenes.TRACKSTATION) ? KACAlarm.AlarmTypeToButton[selType] : KACAlarm.AlarmTypeToButtonTS[selType];
             int Selection = KACAlarm.AlarmTypeToButton[selType];
-            if (KACWorkerGameState.CurrentGUIScene == GameScenes.TRACKSTATION)
+            if (MonoName == "KACTrackingStation")
                 Selection = KACAlarm.AlarmTypeToButtonTS[selType];
-            else if (KACWorkerGameState.CurrentGUIScene == GameScenes.SPACECENTER || KACWorkerGameState.CurrentGUIScene == GameScenes.EDITOR)
+            else if (MonoName == "KACSpaceCenter" || MonoName == "KACEditor")
                 Selection = KACAlarm.AlarmTypeToButtonSC[selType];
             Boolean blnReturn = DrawButtonList(ref Selection, Choices);
             if (blnReturn)
             {
-                if (KACWorkerGameState.CurrentGUIScene == GameScenes.TRACKSTATION)
+                if (MonoName == "KACTrackingStation")
                     selType = KACAlarm.AlarmTypeFromButtonTS[Selection];
-                else if (KACWorkerGameState.CurrentGUIScene == GameScenes.SPACECENTER || KACWorkerGameState.CurrentGUIScene == GameScenes.EDITOR)
+                else if (MonoName == "KACSpaceCenter" || MonoName == "KACEditor")
                     selType = KACAlarm.AlarmTypeFromButtonSC[Selection];
                 else
                     selType = KACAlarm.AlarmTypeFromButton[Selection];

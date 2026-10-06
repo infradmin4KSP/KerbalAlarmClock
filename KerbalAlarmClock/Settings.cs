@@ -441,9 +441,7 @@ namespace KerbalAlarmClock
                         MonoBehaviourExtended.LogFormatted("Skipping version check");
 
                     if (blnDoCheck)
-                    {
                         parent.StartCoroutine(CRVersionCheck());
-                    }
                 }
                 else
                     MonoBehaviourExtended.LogFormatted("Starting Version Check-version check already running");
@@ -476,13 +474,9 @@ namespace KerbalAlarmClock
             wwwVersionCheck = new WWW(VersionCheckURL);
             yield return wwwVersionCheck;
             if (wwwVersionCheck.error == null)
-            {
                 CRVersionCheck_Completed(wwwVersionCheck);
-            }
             else
-            {
                 MonoBehaviourExtended.LogFormatted("Version Download failed:{0}", wwwVersionCheck.error);
-            }
             VersionCheckRunning = false;
         }
 
@@ -516,7 +510,6 @@ namespace KerbalAlarmClock
             {
                 MonoBehaviourExtended.LogFormatted("Failed to read Version info from web");
                 MonoBehaviourExtended.LogFormatted(ex.Message);
-
             }
             MonoBehaviourExtended.LogFormatted("Version Check result:" + VersionCheckResult);
 
@@ -610,7 +603,6 @@ namespace KerbalAlarmClock
                     AlarmSounds.First(s => s.Types.Contains(KACAlarm.AlarmTypeEnum.EarthTime)).RepeatCount = 2;
                 }
 
-
                 if (NewTypeAdded)
                     this.Save();
 
@@ -620,7 +612,6 @@ namespace KerbalAlarmClock
             {
 
             }
-
 
             //foreach (AlarmSound AlarmDef in AlarmSounds)
             //{
@@ -638,7 +629,6 @@ namespace KerbalAlarmClock
                 AlarmSounds.Add(new AlarmSound(Name, Types));
                 return true;
             }
-
             return false;
         }
     }

@@ -328,7 +328,7 @@ namespace KerbalAlarmClock
         {
             LogFormatted("Contracts System Ready");
             //update the list
-            UpdateContractDetails();
+            UpdateContractDetails(true);
 
             //set the flag to say we can start processing contracts
             blnContractsSystemReady = true;
@@ -548,10 +548,10 @@ namespace KerbalAlarmClock
             }
         }
 
-        private void UpdateContractDetails()
+        private void UpdateContractDetails(Boolean force = false)
         {
             //[infradmin] Rebuild contract list at most once per second
-            if ((DateTime.Now - _dtContractsRefreshedAt).TotalSeconds < 1)
+            if (!force && (DateTime.Now - _dtContractsRefreshedAt).TotalSeconds < 1)
                 return;
             _dtContractsRefreshedAt = DateTime.Now;
             //lstContracts = Contracts.ContractSystem.Instance.Contracts.Where(c => c.DateNext() > 0).OrderBy(c => c.DateNext()).ToList();

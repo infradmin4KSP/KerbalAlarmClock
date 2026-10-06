@@ -14,16 +14,12 @@ namespace KerbalAlarmClock
     public partial class KerbalAlarmClock
     {
         private KACAlarm.AlarmTypeEnum AddType = KACAlarm.AlarmTypeEnum.Raw;
-        //private KACAlarm.AlarmActionEnum AddAction = KACAlarm.AlarmActionEnum.MessageOnly;
         private AlarmActions AddActions = new AlarmActions() { Warp = AlarmActions.WarpEnum.KillWarp, Message = AlarmActions.MessageEnum.Yes, PlaySound = false, DeleteWhenDone = false };
-        private KACTimeStringArray timeRaw = new KACTimeStringArray(600, KACTimeStringArray.TimeEntryPrecisionEnum.Hours);
         private KACTimeStringArray timeMargin = new KACTimeStringArray(KACTimeStringArray.TimeEntryPrecisionEnum.Hours);
         private KACTimeStringArray timeRepeatPeriod = new KACTimeStringArray(50 * KSPDateStructure.SecondsPerDay, KACTimeStringArray.TimeEntryPrecisionEnum.Days);
 
         private String strAlarmName = "";
         private String strAlarmNotes = "";
-        //private String strAlarmNotes = "";
-        //private String strAlarmDetail = "";
         private Boolean blnAlarmAttachToVessel = true;
 
         /// <summary>
@@ -32,7 +28,6 @@ namespace KerbalAlarmClock
         private void NewAddAlarm()
         {
             //Set time variables
-            timeRaw.BuildFromUT(600);
             strRawUT = "";
             _ShowAddMessages = false;
 
@@ -53,15 +48,14 @@ namespace KerbalAlarmClock
             strAlarmNotes = "";
 
             AddActions = settings.AlarmDefaultAction.Duplicate();
-            //blnHaltWarp = true;
 
             //set initial alarm type based on whats on the flight path
             if (KACWorkerGameState.ManeuverNodeExists)
-                AddType = KACAlarm.AlarmTypeEnum.Maneuver;//AddAlarmType.Node;
+                AddType = KACAlarm.AlarmTypeEnum.Maneuver;
             else if (KACWorkerGameState.SOIPointExists)
-                AddType = KACAlarm.AlarmTypeEnum.SOIChange;//AddAlarmType.Node;
+                AddType = KACAlarm.AlarmTypeEnum.SOIChange;
             else
-                AddType = KACAlarm.AlarmTypeEnum.Raw;//AddAlarmType.Node;
+                AddType = KACAlarm.AlarmTypeEnum.Raw;
 
             //trigger the work to set each type
             AddTypeChanged();
@@ -148,39 +142,37 @@ namespace KerbalAlarmClock
                         BuildRawStrings();
                         break;
                     case KACAlarm.AlarmTypeEnum.Maneuver:
-                        strAlarmNotes = Localizer.Format("#LOC_KAC_114") + "\r\n    " + strAlarmName + "\r\n" + Localizer.Format("#LOC_KAC_115");
+                        strAlarmNotes = Localizer.Format("#LOC_KAC_114") + "\n    " + strAlarmName + "\n" + Localizer.Format("#LOC_KAC_115");
                         break;
                     case KACAlarm.AlarmTypeEnum.SOIChange:
                         if (KACWorkerGameState.SOIPointExists)
-                            strAlarmNotes = Localizer.Format("#LOC_KAC_114") +
-                                "\r\n    " + KACWorkerGameState.CurrentVessel.vesselName + "\r\n" + Localizer.Format("#LOC_KAC_116") +
-                                "\r\n    " + Localizer.Format("#LOC_KAC_15") + " " + KACWorkerGameState.CurrentVessel.orbit.referenceBody.bodyName +
-                                "\r\n    " + Localizer.Format("#LOC_KAC_16") + " " + KACWorkerGameState.CurrentVessel.orbit.nextPatch.referenceBody.bodyName;
+                            strAlarmNotes = Localizer.Format("#LOC_KAC_114") + "\n    " + KACWorkerGameState.CurrentVessel.vesselName + "\n" + Localizer.Format("#LOC_KAC_116") + "\n    " + Localizer.Format("#LOC_KAC_15") +
+                                " " + KACWorkerGameState.CurrentVessel.orbit.referenceBody.bodyName + "\n    " + Localizer.Format("#LOC_KAC_16") + " " + KACWorkerGameState.CurrentVessel.orbit.nextPatch.referenceBody.bodyName;
                         break;
                     case KACAlarm.AlarmTypeEnum.Transfer:
                     case KACAlarm.AlarmTypeEnum.TransferModelled:
                         BuildTransferStrings();
                         break;
                     case KACAlarm.AlarmTypeEnum.Apoapsis:
-                        strAlarmNotes = Localizer.Format("#LOC_KAC_114") + "\r\n    " + KACWorkerGameState.CurrentVessel.vesselName + "\r\n" + Localizer.Format("#LOC_KAC_117");
+                        strAlarmNotes = Localizer.Format("#LOC_KAC_114") + "\n    " + KACWorkerGameState.CurrentVessel.vesselName + "\n" + Localizer.Format("#LOC_KAC_117");
                         break;
                     case KACAlarm.AlarmTypeEnum.Periapsis:
-                        strAlarmNotes = Localizer.Format("#LOC_KAC_114") + "\r\n    " + KACWorkerGameState.CurrentVessel.vesselName + "\r\n" + Localizer.Format("#LOC_KAC_118");
+                        strAlarmNotes = Localizer.Format("#LOC_KAC_114") + "\n    " + KACWorkerGameState.CurrentVessel.vesselName + "\n" + Localizer.Format("#LOC_KAC_118");
                         break;
                     case KACAlarm.AlarmTypeEnum.AscendingNode:
-                        strAlarmNotes = Localizer.Format("#LOC_KAC_114") + "\r\n    " + KACWorkerGameState.CurrentVessel.vesselName + "\r\n" + Localizer.Format("#LOC_KAC_119");
+                        strAlarmNotes = Localizer.Format("#LOC_KAC_114") + "\n    " + KACWorkerGameState.CurrentVessel.vesselName + "\n" + Localizer.Format("#LOC_KAC_119");
                         break;
                     case KACAlarm.AlarmTypeEnum.DescendingNode:
-                        strAlarmNotes = Localizer.Format("#LOC_KAC_114") + "\r\n    " + KACWorkerGameState.CurrentVessel.vesselName + "\r\n" + Localizer.Format("#LOC_KAC_120");
+                        strAlarmNotes = Localizer.Format("#LOC_KAC_114") + "\n    " + KACWorkerGameState.CurrentVessel.vesselName + "\n" + Localizer.Format("#LOC_KAC_120");
                         break;
                     case KACAlarm.AlarmTypeEnum.LaunchRendevous:
-                        strAlarmNotes = Localizer.Format("#LOC_KAC_114") + "\r\n    " + KACWorkerGameState.CurrentVessel.vesselName + "\r\n" + Localizer.Format("#LOC_KAC_121");
+                        strAlarmNotes = Localizer.Format("#LOC_KAC_114") + "\n    " + KACWorkerGameState.CurrentVessel.vesselName + "\n" + Localizer.Format("#LOC_KAC_121");
                         break;
                     case KACAlarm.AlarmTypeEnum.Closest:
-                        strAlarmNotes = Localizer.Format("#LOC_KAC_114") + "\r\n    " + KACWorkerGameState.CurrentVessel.vesselName + "\r\n" + Localizer.Format("#LOC_KAC_122");
+                        strAlarmNotes = Localizer.Format("#LOC_KAC_114") + "\n    " + KACWorkerGameState.CurrentVessel.vesselName + "\n" + Localizer.Format("#LOC_KAC_122");
                         break;
                     case KACAlarm.AlarmTypeEnum.Distance:
-                        strAlarmNotes = Localizer.Format("#LOC_KAC_114") + "\r\n    " + KACWorkerGameState.CurrentVessel.vesselName + "\r\n" + Localizer.Format("#LOC_KAC_123");
+                        strAlarmNotes = Localizer.Format("#LOC_KAC_114") + "\n    " + KACWorkerGameState.CurrentVessel.vesselName + "\n" + Localizer.Format("#LOC_KAC_123");
                         break;
                     case KACAlarm.AlarmTypeEnum.Crew:
                         BuildCrewStrings();
@@ -217,7 +209,7 @@ namespace KerbalAlarmClock
 
             String strWorking = "";
             if (blnAlarmAttachToVessel)
-                strWorking = "Time to pay attention to\r\n    " + KACWorkerGameState.CurrentVessel.vesselName + "\r\nNearing Celestial Transfer:";
+                strWorking = "Time to pay attention to\n    " + KACWorkerGameState.CurrentVessel.vesselName + "\nNearing Celestial Transfer:";
             else
                 strWorking = Localizer.Format("#LOC_KAC_124");
 
@@ -244,7 +236,7 @@ namespace KerbalAlarmClock
         {
             String strWorking = "";
             if (blnAlarmAttachToVessel && KACWorkerGameState.CurrentVessel != null)
-                strWorking = "Time to pay attention to:\r\n    " + KACWorkerGameState.CurrentVessel.vesselName + "\r\nRaw Time Alarm";
+                strWorking = "Time to pay attention to:\n    " + KACWorkerGameState.CurrentVessel.vesselName + "\nRaw Time Alarm";
             else
                 strWorking = Localizer.Format("#LOC_KAC_128");
             strAlarmNotes = strWorking;
@@ -294,7 +286,6 @@ namespace KerbalAlarmClock
                         timeMargin.BuildFromUT(settings.AlarmOnContractDeadlineMargin);
                     else
                         timeMargin.BuildFromUT(settings.AlarmOnContractExpireMargin);
-
                     contractLastState = lstContracts[intSelectedContract].ContractState;
                 }
             }
@@ -303,10 +294,10 @@ namespace KerbalAlarmClock
         private void GenerateContractStringsFromContract(Contract c, out String AlarmName, out String AlarmNotes)
         {
             AlarmName = c.Title;
-            AlarmNotes = String.Format("{0}" + "\r\n" + "Name:" + " {1}" + "\n" + Localizer.Format("#LOC_KAC_136"), c.AlarmType().Description(), c.Synopsys);
+            AlarmNotes = String.Format("{0}" + "\n" + "Name:" + " {1}" + "\n" + Localizer.Format("#LOC_KAC_136"), c.AlarmType().Description(), c.Synopsys);
             foreach (ContractParameter cp in c.AllParameters)
             {
-                AlarmNotes += String.Format("\r\n    * {0}", cp.Title);
+                AlarmNotes += String.Format("\n    * {0}", cp.Title);
             }
         }
 
@@ -314,29 +305,18 @@ namespace KerbalAlarmClock
         {
             string strVesselName = KACWorkerGameState.CurrentVessel.vesselName;
             if (intSelectedScienceLab >= 0)
-            {
                 strAlarmName = strVesselName + " " + Localizer.Format("#LOC_KAC_137") + " " + (intSelectedScienceLab + 1);
-            }
             else
-            {
                 strAlarmName = strVesselName + " " + Localizer.Format("#LOC_KAC_138");
-            }
-            strAlarmNotes = string.Format(Localizer.Format("#LOC_KAC_114") + "\r\n    {0}\r\n" + "Nearing" + " {1} " + Localizer.Format("#LOC_KAC_139"), strVesselName, intTargetScienceClamped);
+            strAlarmNotes = string.Format(Localizer.Format("#LOC_KAC_114") + "\n    {0}\n" + "Nearing" + " {1} " + Localizer.Format("#LOC_KAC_139"), strVesselName, intTargetScienceClamped);
         }
-
-        //String[] strAddTypes = new String[] { "Raw", "Maneuver","SOI","Transfer" };
-        //private String[] strAddTypes = new String[] { "R", "M", "A", "P", "A", "D", "S", "X" };
 
         private GUIContent[] guiTypes = new GUIContent[]
             {
                 new GUIContent(KACResources.btnRaw,Localizer.Format("#LOC_KAC_128")),
                 new GUIContent(KACResources.btnMNode,Localizer.Format("#LOC_KAC_140")),
                 new GUIContent(KACResources.btnApPe,Localizer.Format("#LOC_KAC_141")),
-                //new GUIContent(KACResources.btnAp,"Apoapsis"),
-                //new GUIContent(KACResources.btnPe,"Periapsis"),
                 new GUIContent(KACResources.btnANDN,Localizer.Format("#LOC_KAC_142")),
-                //new GUIContent(KACResources.btnAN,"Ascending Node"),
-                //new GUIContent(KACResources.btnDN,"Descending Node"),
                 new GUIContent(KACResources.btnClosest,Localizer.Format("#LOC_KAC_143")),
                 new GUIContent(KACResources.btnSOI,Localizer.Format("#LOC_KAC_144")),
                 new GUIContent(KACResources.btnXfer,Localizer.Format("#LOC_KAC_145")),
@@ -344,11 +324,6 @@ namespace KerbalAlarmClock
                 new GUIContent(KACResources.btnContract,Localizer.Format("#LOC_KAC_133")),
                 new GUIContent(KACResources.btnScienceLab,Localizer.Format("#LOC_KAC_147"))
             };
-
-        /*private GUIContent[] guiTypesView = new GUIContent[]
-            {
-                new GUIContent(KACResources.btnRaw,"Raw Time Alarm")
-            };*/
 
         private GUIContent[] guiTypesSpaceCenter = new GUIContent[]
             {
@@ -388,16 +363,16 @@ namespace KerbalAlarmClock
                 KACAlarm.AlarmTypeEnum.ContractAuto
             };
 
-        /*private KACAlarm.AlarmTypeEnum[] TypesWithNoEvent = new KACAlarm.AlarmTypeEnum[]
-            { 
-                KACAlarm.AlarmTypeEnum.Raw, 
-                KACAlarm.AlarmTypeEnum.Transfer, 
-                KACAlarm.AlarmTypeEnum.TransferModelled 
-            };*/
+        private Boolean blnAddNodesTargetCompatible;
 
-        private int intHeight_AddWindowCommon;
-        private int intHeight_AddWindowRepeat;
-        private int intHeight_AddWindowKER;
+        private Boolean CheckAddNodesTargetCompatibility()
+        {
+            if (KACWorkerGameState.CurrentVessel == null || KACWorkerGameState.CurrentVesselTarget == null || KACWorkerGameState.CurrentVessel.orbit == null)
+                return false;
+
+            Orbit targetOrbit = KACWorkerGameState.CurrentVesselTarget.GetOrbit();
+            return targetOrbit != null && KACWorkerGameState.CurrentVessel.orbit.referenceBody == targetOrbit.referenceBody;
+        }
         /// <summary>
         /// Draw the Add Window contents
         /// </summary>
@@ -406,9 +381,7 @@ namespace KerbalAlarmClock
         {
             GUILayout.BeginVertical();
 
-            //AddType =  (KACAlarm.AlarmType)GUILayout.Toolbar((int)AddType, strAddTypes,KACResources.styleButton);
             GUIContent[] guiButtons = guiTypes;
-            //if (ViewAlarmsOnly) guiButtons = guiTypesView;
             switch (MonoName)
             {
                 case "KACSpaceCenter":
@@ -422,37 +395,24 @@ namespace KerbalAlarmClock
             }
             if (DrawButtonList(ref AddType, guiButtons))
             {
-                //if the choice was the Ap/Pe one then work out the best next choice
+                if (AddType == KACAlarm.AlarmTypeEnum.Maneuver)
+                    intAddFutureManeuverNodeIndex = FindFutureManeuverNodeIndex();
+                if (AddType == KACAlarm.AlarmTypeEnum.AscendingNode || AddType == KACAlarm.AlarmTypeEnum.DescendingNode || AddType == KACAlarm.AlarmTypeEnum.LaunchRendevous)
+                    blnAddNodesTargetCompatible = CheckAddNodesTargetCompatibility();
+
                 if (AddType == KACAlarm.AlarmTypeEnum.Apoapsis)
                 {
-
                     if (!KACWorkerGameState.ApPointExists && KACWorkerGameState.PePointExists)
                         AddType = KACAlarm.AlarmTypeEnum.Periapsis;
-                    else if (KACWorkerGameState.ApPointExists && KACWorkerGameState.PePointExists &&
-                            ((KACWorkerGameState.CurrentVessel == null) ? 0 : KACWorkerGameState.CurrentVessel.orbit.timeToAp) > ((KACWorkerGameState.CurrentVessel == null) ? 0 : KACWorkerGameState.CurrentVessel.orbit.timeToPe))
-                        AddType = KACAlarm.AlarmTypeEnum.Periapsis;
+                    else if (KACWorkerGameState.ApPointExists && KACWorkerGameState.PePointExists && ((KACWorkerGameState.CurrentVessel == null) ? 0 :
+                        KACWorkerGameState.CurrentVessel.orbit.timeToAp) > ((KACWorkerGameState.CurrentVessel == null) ? 0 : KACWorkerGameState.CurrentVessel.orbit.timeToPe)) AddType = KACAlarm.AlarmTypeEnum.Periapsis;
                 }
                 AddTypeChanged();
             }
 
-            //if (AddType == KACAlarm.AlarmType.Apoapsis || AddType == KACAlarm.AlarmType.Periapsis)
-            //    WindowLayout_AddTypeApPe();
-            //if (AddType == KACAlarm.AlarmType.AscendingNode || AddType == KACAlarm.AlarmType.DescendingNode)
-            //    WindowLayout_AddTypeANDN();
-
-            //calc height for common stuff
-            intHeight_AddWindowCommon = 78;
-            if (AddType != KACAlarm.AlarmTypeEnum.Raw && AddType != KACAlarm.AlarmTypeEnum.Crew && AddType != KACAlarm.AlarmTypeEnum.ScienceLab) //add stuff for margins
-                intHeight_AddWindowCommon += 28;
-            if (ScenesForAttachOption.Contains(KACWorkerGameState.CurrentGUIScene) && TypesForAttachOption.Contains(AddType) && KACWorkerGameState.CurrentVessel != null) //add stuff for attach to ship
-                intHeight_AddWindowCommon += 30;
-            if (KACWorkerGameState.CurrentGUIScene == GameScenes.TRACKSTATION)
-                intHeight_AddWindowCommon += 18;
-
             //layout the right fields for the common components
             Boolean blnAttachPre = blnAlarmAttachToVessel;
-            //WindowLayout_CommonFields2(ref strAlarmName, ref blnAlarmAttachToVessel, ref AddAction, ref timeMargin, AddType, intHeight_AddWindowCommon);
-            WindowLayout_CommonFields3(ref strAlarmName, ref blnAlarmAttachToVessel, ref AddActions, ref timeMargin, AddType, intHeight_AddWindowCommon);
+            WindowLayout_CommonFields3(ref strAlarmName, ref blnAlarmAttachToVessel, ref AddActions, ref timeMargin, AddType);
 
             Double dblTimeToPoint = 0;
 
@@ -469,7 +429,6 @@ namespace KerbalAlarmClock
                 case KACAlarm.AlarmTypeEnum.SOIChange:
                     dblTimeToPoint = (KACWorkerGameState.CurrentVessel == null) ? 0 : KACWorkerGameState.CurrentVessel.orbit.UTsoi - KACWorkerGameState.CurrentTime.UT;
                     WindowLayout_AddPane_NodeEvent(KACWorkerGameState.SOIPointExists, dblTimeToPoint);
-                    //WindowLayout_AddPane_SOI2();
                     break;
                 case KACAlarm.AlarmTypeEnum.Transfer:
                 case KACAlarm.AlarmTypeEnum.TransferModelled:
@@ -482,7 +441,7 @@ namespace KerbalAlarmClock
                     if (!KACWorkerGameState.ApPointExists && HighLogic.CurrentGame.Mode == Game.Modes.CAREER &&
                         GameVariables.Instance.GetOrbitDisplayMode(ScenarioUpgradeableFacilities.GetFacilityLevel(SpaceCenterFacility.TrackingStation)) != GameVariables.OrbitDisplayMode.PatchedConics)
                     {
-                        GUILayout.Label(Localizer.Format("#LOC_KAC_148"), GUILayout.ExpandWidth(true));
+                        GUILayout.Label(Localizer.Format("#LOC_KAC_148"), KACResources.styleAddMessageStretch);
                     }
                     else
                     {
@@ -495,7 +454,7 @@ namespace KerbalAlarmClock
                     if (!KACWorkerGameState.PePointExists && HighLogic.CurrentGame.Mode == Game.Modes.CAREER &&
                         GameVariables.Instance.GetOrbitDisplayMode(ScenarioUpgradeableFacilities.GetFacilityLevel(SpaceCenterFacility.TrackingStation)) != GameVariables.OrbitDisplayMode.PatchedConics)
                     {
-                        GUILayout.Label(Localizer.Format("#LOC_KAC_149"), GUILayout.ExpandWidth(true));
+                        GUILayout.Label(Localizer.Format("#LOC_KAC_149"), KACResources.styleAddMessageStretch);
                     }
                     else
                     {
@@ -509,7 +468,7 @@ namespace KerbalAlarmClock
                     {
                         WindowLayout_AddPane_AscendingNodeEquatorial();
                     }
-                    else if (KACWorkerGameState.CurrentVessel.orbit.referenceBody == KACWorkerGameState.CurrentVesselTarget.GetOrbit().referenceBody)
+                    else if (blnAddNodesTargetCompatible)
                     {
                         //Must be orbiting Same parent body for this to make sense
                         WindowLayout_AddPane_AscendingNode();
@@ -517,8 +476,6 @@ namespace KerbalAlarmClock
                     else
                     {
                         GUILayout.Label(Localizer.Format("#LOC_KAC_150"), KACResources.styleAddXferNameNoWrap, GUILayout.Height(18));
-                        GUILayout.Label("", KACResources.styleAddXferNameNoWrap, GUILayout.Height(18));
-                        GUILayout.Label(Localizer.Format("#LOC_KAC_151"), KACResources.styleAddXferNameNoWrap, GUILayout.Height(18));
                     }
                     break;
                 case KACAlarm.AlarmTypeEnum.DescendingNode:
@@ -527,7 +484,7 @@ namespace KerbalAlarmClock
                     {
                         WindowLayout_AddPane_DescendingNodeEquatorial();
                     }
-                    else if (KACWorkerGameState.CurrentVessel.orbit.referenceBody == KACWorkerGameState.CurrentVesselTarget.GetOrbit().referenceBody)
+                    else if (blnAddNodesTargetCompatible)
                     {
                         //Must be orbiting Same parent body for this to make sense
                         WindowLayout_AddPane_DescendingNode();
@@ -535,13 +492,11 @@ namespace KerbalAlarmClock
                     else
                     {
                         GUILayout.Label(Localizer.Format("#LOC_KAC_150"), KACResources.styleAddXferNameNoWrap, GUILayout.Height(18));
-                        GUILayout.Label("", KACResources.styleAddXferNameNoWrap, GUILayout.Height(18));
-                        GUILayout.Label(Localizer.Format("#LOC_KAC_151"), KACResources.styleAddXferNameNoWrap, GUILayout.Height(18));
                     }
                     break;
                 case KACAlarm.AlarmTypeEnum.LaunchRendevous:
                     WindowLayout_AddTypeANDN();
-                    if (KACWorkerGameState.CurrentVesselTarget != null && KACWorkerGameState.CurrentVessel.orbit.referenceBody == KACWorkerGameState.CurrentVesselTarget.GetOrbit().referenceBody)
+                    if (KACWorkerGameState.CurrentVesselTarget != null && blnAddNodesTargetCompatible)
                     {
                         //Must be orbiting Same parent body for this to make sense
                         WindowLayout_AddPane_LaunchRendevous();
@@ -549,8 +504,6 @@ namespace KerbalAlarmClock
                     else
                     {
                         GUILayout.Label(Localizer.Format("#LOC_KAC_150"), KACResources.styleAddXferNameNoWrap, GUILayout.Height(18));
-                        GUILayout.Label("", KACResources.styleAddXferNameNoWrap, GUILayout.Height(18));
-                        GUILayout.Label(Localizer.Format("#LOC_KAC_151"), KACResources.styleAddXferNameNoWrap, GUILayout.Height(18));
                     }
 
                     break;
@@ -576,8 +529,12 @@ namespace KerbalAlarmClock
                     break;
             }
 
+            Rect rectDbgAdd = GUILayoutUtility.GetRect(0, 1);
+            if (Event.current.type == EventType.Repaint && (AddType == KACAlarm.AlarmTypeEnum.Transfer || AddType == KACAlarm.AlarmTypeEnum.TransferModelled) && settings.AlarmXferDisplayList && intXferListViewportHeightLatch > 0)
+                intXferListOtherHeightLatch = (Int32)(rectDbgAdd.y + 5.5f) - intXferListViewportHeightLatch;
+            if (Event.current.type == EventType.Repaint)
+                intAddWindowHeightLatch = Math.Max(intAddWindowMinimumHeight, (Int32)(rectDbgAdd.y + 5.5f));
             GUILayout.EndVertical();
-
             SetTooltipText();
         }
 
@@ -621,9 +578,7 @@ namespace KerbalAlarmClock
             if (DrawRadioList(ref intRawType, new string[] { Localizer.Format("#LOC_KAC_157"), Localizer.Format("#LOC_KAC_158") }))
             {
                 if (intRawType == 0)
-                {
                     rawEntry = new KACTimeStringArray(Planetarium.GetUniversalTime() + 600, KACTimeStringArray.TimeEntryPrecisionEnum.Years);
-                }
             }
             GUILayout.EndHorizontal();
 
@@ -632,17 +587,12 @@ namespace KerbalAlarmClock
                 //date
                 KACTimeStringArray rawDate = new KACTimeStringArray(rawEntry.UT + KSPDateStructure.EpochAsKSPDateTime.UT, KACTimeStringArray.TimeEntryPrecisionEnum.Years);
                 if (DrawTimeEntry(ref rawDate, KACTimeStringArray.TimeEntryPrecisionEnum.Years, Localizer.Format("#LOC_KAC_159"), 50, 35, 15, KACResources.styleAddHeadingNoWrap))
-                {
                     rawEntry.BuildFromUT(rawDate.UT - KSPDateStructure.EpochAsKSPDateTime.UT);
-                }
             }
             else
             {
                 //interval
-                if (DrawTimeEntry(ref rawEntry, KACTimeStringArray.TimeEntryPrecisionEnum.Years, Localizer.Format("#LOC_KAC_159"), 50, 35, 15, KACResources.styleAddHeadingNoWrap))
-                {
-
-                }
+                DrawTimeEntry(ref rawEntry, KACTimeStringArray.TimeEntryPrecisionEnum.Years, Localizer.Format("#LOC_KAC_159"), 50, 35, 15, KACResources.styleAddHeadingNoWrap);
             }
             GUILayout.BeginHorizontal();
             GUILayout.Label(Localizer.Format("#LOC_KAC_160"), KACResources.styleAddHeadingNoWrap, GUILayout.Width(100));
@@ -671,10 +621,9 @@ namespace KerbalAlarmClock
                 {
                     //"VesselID, Name, Message, AlarmTime.UT, Type, Enabled,  HaltWarp, PauseGame, Maneuver"
                     String strVesselID = "";
-                    if (KACWorkerGameState.CurrentVessel != null && blnAlarmAttachToVessel) strVesselID = KACWorkerGameState.CurrentVessel.id.ToString();
-                    KACAlarm alarmNew = new KACAlarm(strVesselID, strAlarmName, (blnRepeatingAlarmFlag ? Localizer.Format("#LOC_KAC_161") +
-                        "\r\n" : "") + strAlarmNotes, rawTime.UT, 0, KACAlarm.AlarmTypeEnum.Raw,
-                        AddActions);
+                    if (KACWorkerGameState.CurrentVessel != null && blnAlarmAttachToVessel)
+                        strVesselID = KACWorkerGameState.CurrentVessel.id.ToString();
+                    KACAlarm alarmNew = new KACAlarm(strVesselID, strAlarmName, (blnRepeatingAlarmFlag ? Localizer.Format("#LOC_KAC_161") + "\n" : "") + strAlarmNotes, rawTime.UT, 0, KACAlarm.AlarmTypeEnum.Raw, AddActions);
                     alarmNew.RepeatAlarm = blnRepeatingAlarmFlag;
                     alarmNew.RepeatAlarmPeriod = new KSPTimeSpan(timeRepeatPeriod.UT);
                     alarms.Add(alarmNew);
@@ -685,8 +634,8 @@ namespace KerbalAlarmClock
             }
             catch (Exception ex)
             {
-                GUILayout.Label(Localizer.Format("#LOC_KAC_162"), GUILayout.ExpandWidth(true));
-                LogFormatted_DebugOnly("{0}\r\n{1}", ex.Message, ex.StackTrace);
+                GUILayout.Label(Localizer.Format("#LOC_KAC_162"), KACResources.styleAddMessageStretch);
+                LogFormatted_DebugOnly("{0}\n{1}", ex.Message, ex.StackTrace);
                 blnRawUTError = true;
             }
         }
@@ -700,14 +649,17 @@ namespace KerbalAlarmClock
         private Int32 intCrewType = 1;
         private KACTimeStringArray CrewEntry = new KACTimeStringArray(600, KACTimeStringArray.TimeEntryPrecisionEnum.Years);
         private Boolean CrewAlarmStoreNode = false;
-        private Int32 intAddCrewHeight = 322;
+        private Vector2 scrollCrew = Vector2.zero;
+        private const Int32 intCrewListMaxVisible = 12;
+        private Int32 intCrewListHeightLatch = 0;
+        private Int32 intCrewListCapHeightLatch = 0;
+        private Int32 intCrewListHeightPad = 6;
         private void WindowLayout_AddPane_Crew()
         {
-            intAddCrewHeight = 312;
             GUILayout.Label(Localizer.Format("#LOC_KAC_163"), KACResources.styleAddSectionHeadingNoWrap);
             if (KACWorkerGameState.CurrentVessel == null)
             {
-                GUILayout.Label(Localizer.Format("#LOC_KAC_164"));
+                GUILayout.Label(Localizer.Format("#LOC_KAC_164"), KACResources.styleAddMessageStretch);
             }
             else
             {
@@ -715,28 +667,34 @@ namespace KerbalAlarmClock
 
                 //get the kerbals in the current vessel
                 List<ProtoCrewMember> pCM = KACWorkerGameState.CurrentVessel.GetVesselCrew();
-                intAddCrewHeight += (pCM.Count * 30);
                 if (pCM.Count == 0)
                 {
                     //Draw something about no crew present
-                    GUILayout.Label(Localizer.Format("#LOC_KAC_131"), KACResources.styleContent, GUILayout.ExpandWidth(true));
+                    GUILayout.Label(Localizer.Format("#LOC_KAC_131"), KACResources.styleContent);
                 }
                 else
                 {
+                    Boolean blnCrewListCapped = pCM.Count > intCrewListMaxVisible;
+                    Int32 intCrewListHeight = pCM.Count >= intCrewListMaxVisible && intCrewListCapHeightLatch > 0 ? intCrewListCapHeightLatch : intCrewListHeightLatch;
+                    if (intCrewListHeight <= 0)
+                        intCrewListHeight = Math.Min(pCM.Count, intCrewListMaxVisible) * 30;
+                    intCrewListHeight += intCrewListHeightPad;
                     GUILayout.BeginHorizontal();
                     GUILayout.Label(Localizer.Format("#LOC_KAC_165"), KACResources.styleAddSectionHeadingNoWrap, GUILayout.Width(267));
                     GUILayout.Label(Localizer.Format("#LOC_KAC_166"), KACResources.styleAddSectionHeadingNoWrap);//, GUILayout.Width(30));
                     GUILayout.EndHorizontal();
 
+                    scrollCrew = GUILayout.BeginScrollView(scrollCrew, false, blnCrewListCapped, GUILayout.Height(intCrewListHeight));
+                    Rect rectCrewListTop = GUILayoutUtility.GetRect(0, 1);
                     for (int intTarget = 0; intTarget < pCM.Count; intTarget++)
                     {
                         //LogFormatted("{2}", pCM[intTarget].name);
                         GUILayout.BeginHorizontal();
-                        //        //draw a line and a radio button for selecting Crew
+                        //draw a line and a radio button for selecting Crew
                         GUILayout.Space(20);
-                        GUILayout.Label(pCM[intTarget].name, KACResources.styleAddXferName, GUILayout.Width(240), GUILayout.Height(20));
+                        GUILayout.Label(pCM[intTarget].name, KACResources.styleAddXferName, GUILayout.Width(blnCrewListCapped ? 230 : 240), GUILayout.Height(20));
 
-                        //        //when they are selected adjust message to have a name of the crew member, and message of vessel when alarm was set
+                        //when they are selected adjust message to have a name of the crew member, and message of vessel when alarm was set
                         Boolean blnSelected = (intSelectedCrew == intTarget);
                         if (DrawToggle(ref blnSelected, "", KACResources.styleCheckbox, GUILayout.Width(40)))
                         {
@@ -747,10 +705,18 @@ namespace KerbalAlarmClock
                             }
                         }
                         GUILayout.EndHorizontal();
+                        if (intTarget == intCrewListMaxVisible - 1)
+                        {
+                            Rect rectCrewListCapEnd = GUILayoutUtility.GetRect(0, 1);
+                            if (Event.current.type == EventType.Repaint)
+                                intCrewListCapHeightLatch = Mathf.CeilToInt(rectCrewListCapEnd.y - rectCrewListTop.y);
+                        }
                     }
-
+                    Rect rectCrewListBottom = GUILayoutUtility.GetRect(0, 1);
+                    GUILayout.EndScrollView();
+                    if (Event.current.type == EventType.Repaint)
+                        intCrewListHeightLatch = Mathf.CeilToInt(rectCrewListBottom.y - rectCrewListTop.y);
                     DrawCheckbox(ref CrewAlarmStoreNode, Localizer.Format("#LOC_KAC_167"));
-
                 }
                 GUILayout.EndVertical();
 
@@ -765,9 +731,7 @@ namespace KerbalAlarmClock
                     if (DrawRadioList(ref intCrewType, new string[] { Localizer.Format("#LOC_KAC_157"), Localizer.Format("#LOC_KAC_158") }))
                     {
                         if (intRawType == 0)
-                        {
                             rawEntry = new KACTimeStringArray(Planetarium.GetUniversalTime() + 600, KACTimeStringArray.TimeEntryPrecisionEnum.Years);
-                        }
                     }
                     GUILayout.EndHorizontal();
 
@@ -776,17 +740,12 @@ namespace KerbalAlarmClock
                         //date
                         KACTimeStringArray CrewDate = new KACTimeStringArray(CrewEntry.UT + KSPDateStructure.EpochAsKSPDateTime.UT, KACTimeStringArray.TimeEntryPrecisionEnum.Years);
                         if (DrawTimeEntry(ref CrewDate, KACTimeStringArray.TimeEntryPrecisionEnum.Years, Localizer.Format("#LOC_KAC_159"), 50, 35, 15, KACResources.styleAddHeadingNoWrap))
-                        {
                             rawEntry.BuildFromUT(CrewDate.UT - KSPDateStructure.EpochAsKSPDateTime.UT);
-                        }
                     }
                     else
                     {
                         //interval
-                        if (DrawTimeEntry(ref CrewEntry, KACTimeStringArray.TimeEntryPrecisionEnum.Years, Localizer.Format("#LOC_KAC_159"), 50, 35, 15, KACResources.styleAddHeadingNoWrap))
-                        {
-
-                        }
+                        DrawTimeEntry(ref CrewEntry, KACTimeStringArray.TimeEntryPrecisionEnum.Years, Localizer.Format("#LOC_KAC_159"), 50, 35, 15, KACResources.styleAddHeadingNoWrap);
                     }
                     GUILayout.BeginHorizontal();
                     GUILayout.Label(Localizer.Format("#LOC_KAC_160"), KACResources.styleAddHeadingNoWrap, GUILayout.Width(100));
@@ -815,13 +774,13 @@ namespace KerbalAlarmClock
                         if (DrawAddAlarm(CrewTime, null, CrewTimeToAlarm))
                         {
                             //"VesselID, Name, Message, AlarmTime.UT, Type, Enabled,  HaltWarp, PauseGame, Maneuver"
-                            KACAlarm addAlarm = new KACAlarm(pCM[intSelectedCrew].name, strAlarmName, (blnRepeatingAlarmFlag ? Localizer.Format("#LOC_KAC_161") +
-                                "\r\n" : "") + strAlarmNotes, CrewTime.UT, 0, KACAlarm.AlarmTypeEnum.Crew,
-                                AddActions);
+                            KACAlarm addAlarm = new KACAlarm(pCM[intSelectedCrew].name, strAlarmName, (blnRepeatingAlarmFlag ? Localizer.Format("#LOC_KAC_161") + "\n" : "") + strAlarmNotes, CrewTime.UT, 0, KACAlarm.AlarmTypeEnum.Crew, AddActions);
                             if (CrewAlarmStoreNode)
                             {
-                                if (KACWorkerGameState.ManeuverNodeExists) addAlarm.ManNodes = KACWorkerGameState.ManeuverNodesFuture;
-                                if (KACWorkerGameState.CurrentVesselTarget != null) addAlarm.TargetObject = KACWorkerGameState.CurrentVesselTarget;
+                                if (KACWorkerGameState.ManeuverNodeExists)
+                                    addAlarm.ManNodes = KACWorkerGameState.ManeuverNodesFuture;
+                                if (KACWorkerGameState.CurrentVesselTarget != null)
+                                    addAlarm.TargetObject = KACWorkerGameState.CurrentVesselTarget;
                             }
                             addAlarm.RepeatAlarm = blnRepeatingAlarmFlag;
                             addAlarm.RepeatAlarmPeriod = new KSPTimeSpan(timeRepeatPeriod.UT);
@@ -834,7 +793,7 @@ namespace KerbalAlarmClock
                     catch (Exception)
                     {
                         //    LogFormatted(ex.Message);
-                        GUILayout.Label(Localizer.Format("#LOC_KAC_162"), GUILayout.ExpandWidth(true));
+                        GUILayout.Label(Localizer.Format("#LOC_KAC_162"), KACResources.styleAddMessageStretch);
                         blnCrewUTError = true;
                     }
                 }
@@ -842,6 +801,10 @@ namespace KerbalAlarmClock
         }
 
         Vector2 scrollContract = new Vector2(0, 0);
+        private const Int32 intContractListMaxVisible = 12;
+        private Int32 intContractListHeightLatch = 0;
+        private Int32 intContractListCapHeightLatch = 0;
+        private Int32 intContractListHeightPad = 12;
         Int32 intSelectedContract = 0;
         private KSPDateTime ContractTime = new KSPDateTime(600);
         private KSPTimeSpan ContractTimeToEvent = new KSPTimeSpan(0);
@@ -861,7 +824,6 @@ namespace KerbalAlarmClock
             }
             else
             {
-
                 if (lstContracts.Count == 0)
                 {
                     GUILayout.BeginVertical(KACResources.styleAddFieldAreas);
@@ -871,7 +833,13 @@ namespace KerbalAlarmClock
                 else
                 {
 
-                    scrollContract = GUILayout.BeginScrollView(scrollContract, KACResources.styleAddFieldAreas);
+                    Boolean blnContractListCapped = lstContracts.Count > intContractListMaxVisible;
+                    Int32 intContractListHeight = blnContractListCapped && intContractListCapHeightLatch > 0 ? intContractListCapHeightLatch : intContractListHeightLatch;
+                    if (intContractListHeight <= 0)
+                        intContractListHeight = Math.Min(lstContracts.Count, intContractListMaxVisible) * 30;
+                    intContractListHeight += intContractListHeightPad;
+                    scrollContract = GUILayout.BeginScrollView(scrollContract, KACResources.styleAddFieldAreas, GUILayout.Height(intContractListHeight));
+                    Rect rectDbgContractTop = GUILayoutUtility.GetRect(0, 1);
 
                     //If the selected contract is already an alarm then move the selected one
                     if (intSelectedContract == -1 || alarms.Any(a => a.ContractGUID == lstContracts[intSelectedContract].ContractGuid))
@@ -898,17 +866,11 @@ namespace KerbalAlarmClock
                         //Appropriate icon
                         GUILayout.Space(5);
                         if (AlarmExists)
-                        {
                             GUILayout.Label(new GUIContent(KACResources.iconRaw, Localizer.Format("#LOC_KAC_172")), GUILayout.Width(20), GUILayout.Height(25));
-                        }
                         else if (c.ContractState == Contract.State.Active)
-                        {
                             GUILayout.Label(new GUIContent(KACResources.iconContract, Localizer.Format("#LOC_KAC_173")), GUILayout.Width(20), GUILayout.Height(25));
-                        }
                         else
-                        {
                             GUILayout.Space(24);
-                        }
 
                         //What style should the name be
                         GUIStyle styleContLabel = KACResources.styleContractLabelOffer;
@@ -942,8 +904,17 @@ namespace KerbalAlarmClock
                             }
                         }
                         GUILayout.EndHorizontal();
+                        if (intTarget == intContractListMaxVisible - 1)
+                        {
+                            Rect rectContractCapEnd = GUILayoutUtility.GetRect(0, 1);
+                            if (Event.current.type == EventType.Repaint)
+                                intContractListCapHeightLatch = Mathf.CeilToInt(rectContractCapEnd.y - rectDbgContractTop.y);
+                        }
                     }
+                    Rect rectDbgContractBottom = GUILayoutUtility.GetRect(0, 1);
                     GUILayout.EndScrollView();
+                    if (Event.current.type == EventType.Repaint)
+                        intContractListHeightLatch = Mathf.CeilToInt(rectDbgContractBottom.y - rectDbgContractTop.y);
 
                     if (intSelectedContract < 0)
                     {
@@ -961,9 +932,9 @@ namespace KerbalAlarmClock
                         {
                             //"VesselID, Name, Message, AlarmTime.UT, Type, Enabled,  HaltWarp, PauseGame, Maneuver"
                             String strVesselID = "";
-                            if (KACWorkerGameState.CurrentVessel != null && blnAlarmAttachToVessel) strVesselID = KACWorkerGameState.CurrentVessel.id.ToString();
-                            KACAlarm tmpAlarm = new KACAlarm(strVesselID, strAlarmName, strAlarmNotes, KACWorkerGameState.CurrentTime.UT + ContractTimeToAlarm.UT,
-                                timeMargin.UT, KACAlarm.AlarmTypeEnum.Contract, AddActions);
+                            if (KACWorkerGameState.CurrentVessel != null && blnAlarmAttachToVessel)
+                                strVesselID = KACWorkerGameState.CurrentVessel.id.ToString();
+                            KACAlarm tmpAlarm = new KACAlarm(strVesselID, strAlarmName, strAlarmNotes, KACWorkerGameState.CurrentTime.UT + ContractTimeToAlarm.UT, timeMargin.UT, KACAlarm.AlarmTypeEnum.Contract, AddActions);
 
                             tmpAlarm.ContractGUID = lstContracts[intSelectedContract].ContractGuid;
                             tmpAlarm.ContractAlarmType = lstContracts[intSelectedContract].AlarmType();
@@ -980,13 +951,16 @@ namespace KerbalAlarmClock
 
         private int intSelectedScienceLab = 0;
         private string strTargetScience = "500";
-        private int intAddScienceLabHeight = 150;
+        private Vector2 scrollScienceLab = Vector2.zero;
+        private const Int32 intScienceLabListMaxVisible = 5;
+        private Int32 intScienceLabListHeightLatch = 0;
+        private Int32 intScienceLabListCapHeightLatch = 0;
+        private Int32 intScienceLabListHeightPad = 12;
         private Part highlightedScienceLab;
         private bool blnClearScienceLabHighlight;
         private int intTargetScienceClamped = 500;
         private void WindowLayout_AddPane_ScienceLab()
         {
-            intAddScienceLabHeight = 150;
             if (KACWorkerGameState.CurrentVessel == null)
             {
                 GUILayout.Label(Localizer.Format("#LOC_KAC_176"), KACResources.styleLabelWarning);
@@ -1002,22 +976,25 @@ namespace KerbalAlarmClock
                 }
                 else
                 {
-                    intAddScienceLabHeight += (lstScienceLabs.Count * 30);
+                    Boolean blnScienceLabListCapped = lstScienceLabs.Count > intScienceLabListMaxVisible;
+                    Int32 intScienceLabListHeight = lstScienceLabs.Count >= intScienceLabListMaxVisible && intScienceLabListCapHeightLatch > 0 ? intScienceLabListCapHeightLatch : intScienceLabListHeightLatch;
+                    if (intScienceLabListHeight <= 0)
+                        intScienceLabListHeight = Math.Min(lstScienceLabs.Count, intScienceLabListMaxVisible) * 30;
+                    intScienceLabListHeight += lstScienceLabs.Count < intScienceLabListMaxVisible ? intScienceLabListHeightPad : 4;
                     GUILayout.BeginHorizontal();
                     GUILayout.Space(20);
                     GUILayout.Label(Localizer.Format("#LOC_KAC_147"), KACResources.styleAddSectionHeadingNoWrap, GUILayout.Width(240));
                     GUILayout.Label(Localizer.Format("#LOC_KAC_179"), KACResources.styleAddSectionHeadingNoWrap);
                     GUILayout.EndHorizontal();
 
+                    scrollScienceLab = GUILayout.BeginScrollView(scrollScienceLab, false, blnScienceLabListCapped, GUILayout.Height(intScienceLabListHeight));
+                    Rect rectScienceLabListTop = GUILayoutUtility.GetRect(0, 1);
                     for (var i = 0; i < lstScienceLabs.Count; ++i)
                     {
                         GUILayout.BeginHorizontal();
                         GUILayout.Space(20);
-                        GUILayout.Label(
-                            string.Format("Science Lab {0} (Science: {1:0}, Data: {2:0})", i + 1, lstScienceLabs[i].storedScience, lstScienceLabs[i].dataStored),
-                            KACResources.styleAddXferName,
-                            GUILayout.Width(240),
-                            GUILayout.Height(20));
+                        GUILayout.Label(string.Format("Science Lab {0} (Science: {1:0}, Data: {2:0})", i + 1, lstScienceLabs[i].storedScience, lstScienceLabs[i].dataStored), KACResources.styleAddXferName,
+                            GUILayout.Width(lstScienceLabs.Count >= intScienceLabListMaxVisible ? 235 : 240), GUILayout.Height(20));
 
                         bool blnSelected = (intSelectedScienceLab == i);
                         if (DrawToggle(ref blnSelected, string.Empty, KACResources.styleCheckbox, GUILayout.Width(40)))
@@ -1029,7 +1006,17 @@ namespace KerbalAlarmClock
                             }
                         }
                         GUILayout.EndHorizontal();
+                        if (i == intScienceLabListMaxVisible - 1)
+                        {
+                            Rect rectScienceLabListCapEnd = GUILayoutUtility.GetRect(0, 1);
+                            if (Event.current.type == EventType.Repaint)
+                                intScienceLabListCapHeightLatch = Mathf.CeilToInt(rectScienceLabListCapEnd.y - rectScienceLabListTop.y);
+                        }
                     }
+                    Rect rectScienceLabListBottom = GUILayoutUtility.GetRect(0, 1);
+                    GUILayout.EndScrollView();
+                    if (Event.current.type == EventType.Repaint)
+                        intScienceLabListHeightLatch = Mathf.CeilToInt(rectScienceLabListBottom.y - rectScienceLabListTop.y);
                 }
                 GUILayout.EndVertical();
 
@@ -1067,7 +1054,6 @@ namespace KerbalAlarmClock
                     }
                     else
                     {
-                        intAddScienceLabHeight += 232;
                         var fltMaxScience = Math.Min(converter.scienceCap, lab.storedScience + (lab.dataStored * converter.scienceMultiplier));
                         var intMinScience = (int)Math.Floor(lab.storedScience) + 1;
                         var intMaxScience = (int)Math.Floor(fltMaxScience);
@@ -1089,18 +1075,13 @@ namespace KerbalAlarmClock
                         GUILayout.BeginHorizontal();
                         GUILayout.Label(string.Format("Max Target Science:" + " {0}", intMaxScience), KACResources.styleLabelNoWrap, GUILayout.Width(160));
                         if (GUILayout.Button(Localizer.Format("#LOC_KAC_189")))
-                        {
                             strTargetScience = intMaxScience.ToString();
-                        }
                         GUILayout.EndHorizontal();
                         intTargetScienceClamped =
                             Math.Max((int)Math.Floor(lab.storedScience) + 1, Math.Min((int)Math.Floor(fltMaxScience), intTargetScience));
                         BuildScienceLabStrings();
                         if (intTargetScience != intTargetScienceClamped)
-                        {
-                            intAddScienceLabHeight += 25;
                             GUILayout.Label(Localizer.Format("#LOC_KAC_190"), KACResources.styleLabelWarningNoWrap);
-                        }
                         GUILayout.EndVertical();
 
                         var fltScienceNeeded = intTargetScienceClamped - lab.storedScience;
@@ -1146,10 +1127,11 @@ namespace KerbalAlarmClock
             }
         }
 
+        private Int32 intAddAlarmButtonHeight = 0;
+
         private Boolean DrawAddAlarm(KSPDateTime AlarmDate, KSPTimeSpan TimeToEvent, KSPTimeSpan TimeToAlarm, Boolean ForceShowRepeat = false)
         {
             Boolean blnReturn = false;
-            intHeight_AddWindowRepeat = 0;
             int intLineHeight = 18;
 
             //[infradmin] Compute the alarm date BEFORE opening layout groups, so a throwing
@@ -1161,21 +1143,19 @@ namespace KerbalAlarmClock
             //Do we show repeating options
             if (KACAlarm.AlarmTypeSupportsRepeat.Contains(AddType) || ForceShowRepeat)
             {
-                intHeight_AddWindowRepeat += 53;
                 GUILayout.Label(Localizer.Format("#LOC_KAC_196"), KACResources.styleAddSectionHeadingNoWrap);
                 GUILayout.BeginVertical(KACResources.styleAddFieldAreas);
                 DrawCheckbox(ref blnRepeatingAlarmFlag, new GUIContent(Localizer.Format("#LOC_KAC_197"), Localizer.Format("#LOC_KAC_198")));
                 if (KACAlarm.AlarmTypeSupportsRepeatPeriod.Contains(AddType))
                 {
-                    intHeight_AddWindowRepeat += 24;
                     DrawTimeEntry(ref timeRepeatPeriod, KACTimeStringArray.TimeEntryPrecisionEnum.Days, Localizer.Format("#LOC_KAC_199"), 90, 40, 20, KACResources.styleAddHeadingNoWrap);
                 }
                 GUILayout.EndVertical();
             }
 
             //Now for the add area
-            GUILayout.BeginHorizontal(KACResources.styleAddAlarmArea);
-            GUILayout.BeginVertical();
+            GUILayout.BeginHorizontal(KACResources.styleAddAlarmArea, GUILayout.ExpandHeight(false));
+            GUILayout.BeginVertical(GUILayout.ExpandHeight(false));
 
             GUILayout.BeginHorizontal();
             GUILayout.Label(Localizer.Format("#LOC_KAC_200"), KACResources.styleAddHeadingNoWrap, GUILayout.Height(intLineHeight), GUILayout.Width(40), GUILayout.MaxWidth(40));
@@ -1195,9 +1175,11 @@ namespace KerbalAlarmClock
             GUILayout.Label(TimeToAlarm.ToStringStandard(settings.TimeSpanFormat), KACResources.styleContentNoWrap, GUILayout.Height(intLineHeight), GUILayout.ExpandWidth(true));
             GUILayout.EndHorizontal();
             GUILayout.EndVertical();
+            if (Event.current.type == EventType.Repaint)
+                intAddAlarmButtonHeight = Mathf.CeilToInt(GUILayoutUtility.GetLastRect().height);
 
             GUILayout.Space(10);
-            if (GUILayout.Button(Localizer.Format("#LOC_KAC_203"), KACResources.styleButton, GUILayout.Width(75), GUILayout.ExpandHeight(true)))
+            if (GUILayout.Button(Localizer.Format("#LOC_KAC_203"), KACResources.styleButton, GUILayout.Width(75), intAddAlarmButtonHeight > 0 ? GUILayout.Height(intAddAlarmButtonHeight) : GUILayout.ExpandHeight(false)))
                 blnReturn = true;
             GUILayout.EndHorizontal();
             GUILayout.EndVertical();
@@ -1206,24 +1188,38 @@ namespace KerbalAlarmClock
 
         ////Variables for Node Alarms screen
         ////String strNodeMargin = "1";
+        private Int32 intAddFutureManeuverNodeIndex = -1;
+
+        private Int32 FindFutureManeuverNodeIndex()
+        {
+            if (!KACWorkerGameState.ManeuverNodeExists)
+                return -1;
+
+            List<ManeuverNode> nodes = KACWorkerGameState.CurrentVessel.patchedConicSolver.maneuverNodes;
+            for (Int32 i = 0; i < nodes.Count; i++)
+            {
+                if (nodes[i].UT > KACWorkerGameState.CurrentTime.UT)
+                    return i;
+            }
+            return -1;
+        }
+
         ///// <summary>
         ///// Screen Layout for adding Alarm from Maneuver Node
         ///// </summary>
         private void WindowLayout_AddPane_Maneuver()
         {
-            if (HighLogic.LoadedScene == GameScenes.FLIGHT && (KERWrapper.APIReady || VOIDWrapper.APIReady))
+            if (intAddFutureManeuverNodeIndex >= 0 && HighLogic.LoadedScene == GameScenes.FLIGHT && (KERWrapper.APIReady || VOIDWrapper.APIReady))
             {
-                intHeight_AddWindowKER = 73;
-
                 if (KACWorkerGameState.CurrentVessel == null)
                 {
-                    GUILayout.Label(Localizer.Format("#LOC_KAC_164"));
+                    GUILayout.Label(Localizer.Format("#LOC_KAC_164"), KACResources.styleAddMessageStretch);
                 }
                 else
                 {
                     if (!KACWorkerGameState.ManeuverNodeExists)
                     {
-                        GUILayout.Label(Localizer.Format("#LOC_KAC_204"), GUILayout.ExpandWidth(true));
+                        GUILayout.Label(Localizer.Format("#LOC_KAC_204"), KACResources.styleAddMessageStretch);
                     }
                     else
                     {
@@ -1273,38 +1269,31 @@ namespace KerbalAlarmClock
                     }
                 }
             }
-            else
-            {
-                intHeight_AddWindowKER = 0;
-            }
-
             GUILayout.BeginVertical();
             GUILayout.Label(Localizer.Format("#LOC_KAC_213"), KACResources.styleAddSectionHeadingNoWrap);
             if (KACWorkerGameState.CurrentVessel == null)
             {
-                GUILayout.Label(Localizer.Format("#LOC_KAC_164"));
+                GUILayout.Label(Localizer.Format("#LOC_KAC_164"), KACResources.styleAddMessageStretch);
             }
             else
             {
                 if (!KACWorkerGameState.ManeuverNodeExists)
                 {
-                    GUILayout.Label(Localizer.Format("#LOC_KAC_204"), GUILayout.ExpandWidth(true));
+                    GUILayout.Label(Localizer.Format("#LOC_KAC_204"), KACResources.styleAddMessageStretch);
                 }
                 else
                 {
                     Boolean blnFoundNode = false;
                     String strMarginConversion = "";
-                    //loop to find the first future node
-                    for (int intNode = 0; (intNode < KACWorkerGameState.CurrentVessel.patchedConicSolver.maneuverNodes.Count) && !blnFoundNode; intNode++)
+                    //Start at the first future node found
+                    for (int intNode = intAddFutureManeuverNodeIndex; intNode >= 0 && intNode < KACWorkerGameState.CurrentVessel.patchedConicSolver.maneuverNodes.Count && !blnFoundNode; intNode++)
                     {
                         KSPDateTime nodeTime = new KSPDateTime(KACWorkerGameState.CurrentVessel.patchedConicSolver.maneuverNodes[intNode].UT);
                         KSPTimeSpan nodeInterval = new KSPTimeSpan(nodeTime.UT - KACWorkerGameState.CurrentTime.UT);
-
                         KSPDateTime nodeAlarm;
                         KSPTimeSpan nodeAlarmInterval;
 
-                        Double KERMarginAdd = GetBurnMarginSecs((Settings.BurnMarginEnum)ddlKERNodeMargin.SelectedIndex);
-
+                        Double KERMarginAdd = HighLogic.LoadedScene == GameScenes.FLIGHT ? GetBurnMarginSecs((Settings.BurnMarginEnum)ddlKERNodeMargin.SelectedIndex) : 0;
                         try
                         {
                             nodeAlarm = new KSPDateTime(nodeTime.UT - timeMargin.UT - KERMarginAdd);
@@ -1323,9 +1312,7 @@ namespace KerbalAlarmClock
                             {
                                 //Get a list of all future Maneuver Nodes - thats what the skip does
                                 List<ManeuverNode> manNodesToStore = KACWorkerGameState.CurrentVessel.patchedConicSolver.maneuverNodes.Skip(intNode).ToList<ManeuverNode>();
-
-                                alarms.Add(new KACAlarm(KACWorkerGameState.CurrentVessel.id.ToString(), strAlarmName, strAlarmNotes, nodeAlarm.UT, timeMargin.UT + KERMarginAdd, KACAlarm.AlarmTypeEnum.Maneuver,
-                                    AddActions, manNodesToStore));
+                                alarms.Add(new KACAlarm(KACWorkerGameState.CurrentVessel.id.ToString(), strAlarmName, strAlarmNotes, nodeAlarm.UT, timeMargin.UT + KERMarginAdd, KACAlarm.AlarmTypeEnum.Maneuver, AddActions, manNodesToStore));
                                 //settings.Save();
                                 _ShowAddPane = false;
                             }
@@ -1334,9 +1321,9 @@ namespace KerbalAlarmClock
                     }
 
                     if (strMarginConversion != "")
-                        GUILayout.Label(strMarginConversion, GUILayout.ExpandWidth(true));
+                        GUILayout.Label(strMarginConversion, KACResources.styleAddMessageStretch);
                     else if (!blnFoundNode)
-                        GUILayout.Label(Localizer.Format("#LOC_KAC_215"), GUILayout.ExpandWidth(true));
+                        GUILayout.Label(Localizer.Format("#LOC_KAC_215"), KACResources.styleAddMessageStretch);
                 }
             }
             GUILayout.EndVertical();
@@ -1392,19 +1379,20 @@ namespace KerbalAlarmClock
             }
 
             if (KACWorkerGameState.CurrentVessel == null)
-                GUILayout.Label(Localizer.Format("#LOC_KAC_164"));
+            {
+                GUILayout.Label(Localizer.Format("#LOC_KAC_164"), KACResources.styleAddMessageStretch);
+            }
             else
             {
                 if (!PointFound)
                 {
-                    GUILayout.Label(Localizer.Format("#LOC_KAC_221") + " " + strAlarmEventName + " " + Localizer.Format("#LOC_KAC_222"), GUILayout.ExpandWidth(true));
+                    GUILayout.Label(Localizer.Format("#LOC_KAC_221") + " " + strAlarmEventName + " " + Localizer.Format("#LOC_KAC_222"), KACResources.styleAddMessageStretch);
                 }
                 else
                 {
                     String strMarginConversion = "";
                     KSPDateTime eventTime = new KSPDateTime(KACWorkerGameState.CurrentTime.UT + timeToPoint);
                     KSPTimeSpan eventInterval = new KSPTimeSpan(timeToPoint);
-
                     KSPDateTime eventAlarm;
                     KSPTimeSpan eventAlarmInterval;
                     try
@@ -1423,14 +1411,11 @@ namespace KerbalAlarmClock
                     {
                         if (DrawAddAlarm(eventTime, eventInterval, eventAlarmInterval))
                         {
-                            KACAlarm newAlarm = new KACAlarm(KACWorkerGameState.CurrentVessel.id.ToString(), strAlarmName, strAlarmNotes, eventAlarm.UT, timeMargin.UT, AddType,
-                                AddActions);
+                            KACAlarm newAlarm = new KACAlarm(KACWorkerGameState.CurrentVessel.id.ToString(), strAlarmName, strAlarmNotes, eventAlarm.UT, timeMargin.UT, AddType, AddActions);
                             if (lstAlarmsWithTarget.Contains(AddType))
                                 newAlarm.TargetObject = KACWorkerGameState.CurrentVesselTarget;
-
                             if (newAlarm.SupportsRepeat)
                                 newAlarm.RepeatAlarm = blnRepeatingAlarmFlag;
-
                             alarms.Add(newAlarm);
                             //settings.Save();
                             _ShowAddPane = false;
@@ -1442,7 +1427,7 @@ namespace KerbalAlarmClock
                     }
 
                     if (strMarginConversion != "")
-                        GUILayout.Label(strMarginConversion, GUILayout.ExpandWidth(true));
+                        GUILayout.Label(strMarginConversion, KACResources.styleAddMessageStretch);
                 }
             }
             GUILayout.EndVertical();
@@ -1452,13 +1437,13 @@ namespace KerbalAlarmClock
         private List<CelestialBody> XferOriginBodies = new List<CelestialBody>();
         private List<KACXFerTarget> XferTargetBodies = new List<KACXFerTarget>();
 
-        private static int SortByDistance(CelestialBody c1, CelestialBody c2)
-        {
-            Double f1 = c1.orbit.semiMajorAxis;
-            double f2 = c2.orbit.semiMajorAxis;
-            //LogFormatted("{0}-{1}", f1.ToString(), f2.ToString());
-            return f1.CompareTo(f2);
-        }
+        //private static int SortByDistance(CelestialBody c1, CelestialBody c2)
+        //{
+        //    Double f1 = c1.orbit.semiMajorAxis;
+        //    double f2 = c2.orbit.semiMajorAxis;
+        //    //LogFormatted("{0}-{1}", f1.ToString(), f2.ToString());
+        //    return f1.CompareTo(f2);
+        //}
 
         private int intXferCurrentParent = 0;
         private int intXferCurrentOrigin = 0;
@@ -1481,7 +1466,6 @@ namespace KerbalAlarmClock
         private void SetupXferOrigins()
         {
             //set the possible origins to be all the orbiting bodies around the parent
-            XferOriginBodies = new List<CelestialBody>();
             XferOriginBodies = XferParentBodies[intXferCurrentParent].orbitingBodies.OrderBy(b => b.orbit.semiMajorAxis).ToList<CelestialBody>();
             if (intXferCurrentOrigin >= XferOriginBodies.Count)
                 intXferCurrentOrigin = 0;
@@ -1513,12 +1497,14 @@ namespace KerbalAlarmClock
                 BuildTransferStrings();
         }
 
-        private int intAddXferHeight = 317;
         private int intXferType = 1;
         private Vector2 xferListScrollPosition = new Vector2();
+        private Int32 intXferListContentHeightLatch = 0;
+        private Int32 intXferListViewportHeightLatch = 0;
+        private Int32 intXferListOtherHeightLatch = 0;
+        private const Int32 intXferListHeightPad = 6;
         private void WindowLayout_AddPane_Transfer()
         {
-            intAddXferHeight = 307;
 
             if (settings.RSSActive)
             {
@@ -1526,14 +1512,13 @@ namespace KerbalAlarmClock
                 GUILayout.Space(-8);
                 if (GUILayout.Button(Localizer.Format("#LOC_KAC_226"), KACResources.styleContent))
                     Application.OpenURL("https://forum.kerbalspaceprogram.com/topic/84005-transfer-window-planner/");
-                intAddXferHeight += 58;
             }
 
             KSPDateTime XferCurrentTargetEventTime = null;
             List<KSPDateTime> lstXferCurrentTargetEventTime = new List<KSPDateTime>();
             GUILayout.BeginVertical();
             GUILayout.BeginHorizontal();
-                GUILayout.Label(Localizer.Format("#LOC_KAC_227"), KACResources.styleAddSectionHeadingNoWrap, GUILayout.Width(60));
+            GUILayout.Label(Localizer.Format("#LOC_KAC_227"), KACResources.styleAddSectionHeadingNoWrap, GUILayout.Width(60));
             //add something here to select the modelled or formula values for Solar orbiting bodies
             if (settings.XferModelDataLoaded)
             {
@@ -1541,8 +1526,7 @@ namespace KerbalAlarmClock
                 GUILayout.Label(Localizer.Format("#LOC_KAC_228"), KACResources.styleAddHeadingNoWrap);
                 if (intXferCurrentParent == 0)
                 {
-                    //intAddXferHeight += 35;
-                    if (DrawRadioList(ref intXferType, Localizer.Format("#LOC_KAC_229"), Localizer.Format("#LOC_KAC_230")))
+                    if (DrawRadioList(true, ref intXferType, KACResources.styleCheckboxLabelNoWrap, Localizer.Format("#LOC_KAC_229"), Localizer.Format("#LOC_KAC_230")))
                     {
                         settings.XferUseModelData = (intXferType == 0);
                         settings.Save();
@@ -1551,7 +1535,7 @@ namespace KerbalAlarmClock
                 else
                 {
                     int zero = 0;
-                    DrawRadioList(ref zero, Localizer.Format("#LOC_KAC_230"));
+                    DrawRadioList(true, ref zero, KACResources.styleCheckboxLabelNoWrap, Localizer.Format("#LOC_KAC_230"));
                 }
             }
             GUILayout.EndHorizontal();
@@ -1662,15 +1646,10 @@ namespace KerbalAlarmClock
                         {
                             try
                             {
-                                KACXFerModelPoint tmpModelPoint = KACResources.lstXferModelPoints.FirstOrDefault(
-                                m => FlightGlobals.Bodies[m.Origin] == XferTargetBodies[intTarget].Origin &&
-                                    FlightGlobals.Bodies[m.Target] == XferTargetBodies[intTarget].Target &&
-                                    m.UT >= KACWorkerGameState.CurrentTime.UT);
-
+                                KACXFerModelPoint tmpModelPoint = KACResources.lstXferModelPoints.FirstOrDefault(m => FlightGlobals.Bodies[m.Origin] == XferTargetBodies[intTarget].Origin &&
+                                    FlightGlobals.Bodies[m.Target] == XferTargetBodies[intTarget].Target && m.UT >= KACWorkerGameState.CurrentTime.UT);
                                 if (tmpModelPoint != null)
-                                {
                                     lstXferCurrentTargetEventTime.Add(new KSPDateTime(tmpModelPoint.UT));
-                                }
                             }
                             catch (Exception ex)
                             {
@@ -1680,7 +1659,6 @@ namespace KerbalAlarmClock
                     }
 
                     // Now do the add all buttons
-                    intAddXferHeight += 28;
                     GUILayout.BeginHorizontal();
                     GUILayout.FlexibleSpace();
                     if (GUILayout.Button(new GUIContent(Localizer.Format("#LOC_KAC_245"), Localizer.Format("#LOC_KAC_246")), KACResources.styleAddXferAddAllButton))
@@ -1700,8 +1678,8 @@ namespace KerbalAlarmClock
                             }
                             else
                             {
-                                KACAlarm alarmNew = new KACAlarm(strVesselID, ts.AlarmName, (blnRepeatingAlarmFlag ? Localizer.Format("#LOC_KAC_161") + "\n" : "") +
-                                    ts.AlarmNotes + "\n\t" + Localizer.Format("#LOC_KAC_86") + " " + new KSPTimeSpan(timeMargin.UT).ToStringStandard(TimeSpanStringFormatsEnum.IntervalLongTrimYears),
+                                KACAlarm alarmNew = new KACAlarm(strVesselID, ts.AlarmName, (blnRepeatingAlarmFlag ? Localizer.Format("#LOC_KAC_161") + "\n" : "") + ts.AlarmNotes + "\n\t" +
+                                    Localizer.Format("#LOC_KAC_86") + " " + new KSPTimeSpan(timeMargin.UT).ToStringStandard(TimeSpanStringFormatsEnum.IntervalLongTrimYears),
                                     (lstXferCurrentTargetEventTime[i].UT - timeMargin.UT), timeMargin.UT, KACAlarm.AlarmTypeEnum.TransferModelled, AddActions, XferTargetBodies[i]);
                                 alarmNew.RepeatAlarm = blnRepeatingAlarmFlag;
                                 alarms.Add(alarmNew);
@@ -1711,7 +1689,11 @@ namespace KerbalAlarmClock
                     }
                     GUILayout.EndHorizontal();
 
-                    xferListScrollPosition = GUILayout.BeginScrollView(xferListScrollPosition, KACResources.styleScrollViewBox);
+                    Int32 intXferListHeight = intXferListContentHeightLatch > 0 ? intXferListContentHeightLatch + intXferListHeightPad : 30 + XferTargetBodies.Count * 30;
+                    Int32 intXferListAvailableHeight = Math.Max(30, Screen.height - (intXferListOtherHeightLatch > 0 ? intXferListOtherHeightLatch : AddWindowHeight));
+                    intXferListHeight = Math.Min(intXferListHeight, intXferListAvailableHeight);
+                    xferListScrollPosition = GUILayout.BeginScrollView(xferListScrollPosition, KACResources.styleScrollViewBox, GUILayout.Height(intXferListHeight));
+                    Rect rectXferListTop = GUILayoutUtility.GetRect(0, 1);
 
                     // And now the table of results
                     GUILayout.BeginHorizontal();
@@ -1737,10 +1719,8 @@ namespace KerbalAlarmClock
                         {
                             try
                             {
-                                KACXFerModelPoint tmpModelPoint = KACResources.lstXferModelPoints.FirstOrDefault(
-                                m => FlightGlobals.Bodies[m.Origin] == XferTargetBodies[intTarget].Origin &&
-                                    FlightGlobals.Bodies[m.Target] == XferTargetBodies[intTarget].Target &&
-                                    m.UT >= KACWorkerGameState.CurrentTime.UT);
+                                KACXFerModelPoint tmpModelPoint = KACResources.lstXferModelPoints.FirstOrDefault( m => FlightGlobals.Bodies[m.Origin] == XferTargetBodies[intTarget].Origin &&
+                                    FlightGlobals.Bodies[m.Target] == XferTargetBodies[intTarget].Target && m.UT >= KACWorkerGameState.CurrentTime.UT);
 
                                 if (tmpModelPoint != null)
                                 {
@@ -1778,37 +1758,17 @@ namespace KerbalAlarmClock
 
                         GUILayout.EndHorizontal();
                     }
-                    intAddXferHeight += -56 + (XferTargetBodies.Count * 30);
+                    Rect rectXferListBottom = GUILayoutUtility.GetRect(0, 1);
                     GUILayout.EndScrollView();
-                    intAddXferHeight += 2; //For the scroll bar
+                    if (Event.current.type == EventType.Repaint)
+                    {
+                        intXferListContentHeightLatch = Mathf.CeilToInt(rectXferListBottom.y - rectXferListTop.y);
+                        intXferListViewportHeightLatch = Mathf.CeilToInt(GUILayoutUtility.GetLastRect().height);
+                    }
                 }
 
                 if (intXferCurrentParent != 0 || (!settings.XferUseModelData && settings.XferModelDataLoaded))
                 {
-                    ////Formula based - Add All Alarms
-                    //if (settings.AlarmXferDisplayList)
-                    //{
-                    //    intAddXferHeight += 28;
-
-                    //    GUILayout.BeginHorizontal();
-                    //    GUILayout.FlexibleSpace();
-                    //    if (GUILayout.Button(new GUIContent("Create Alarms for All", "Create Alarms for all listed transfers"), new GUIStyle(KACResources.styleAddXferOriginButton)
-                    //        fixedWidth = 140
-                    //    ))
-                    //    {
-                    //        for (int i = 0; i < XferTargetBodies.Count; i++)
-                    //        {
-                    //            String strVesselID = "";
-                    //            if (blnAlarmAttachToVessel) strVesselID = KACWorkerGameState.CurrentVessel.id.ToString();
-                    //            TransferStrings ts = BuildTransferStrings(i, false);
-                    //            alarms.Add(new KACAlarm(strVesselID, ts.AlarmName, ts.AlarmNotes + "\r\n\tMargin: " + new KSPTimeSpan(timeMargin.UT).ToStringStandard(TimeSpanStringFormatsEnum.IntervalLongTrimYears),
-                    //            (KACWorkerGameState.CurrentTime.UT + XferTargetBodies[i].AlignmentTime.UT - timeMargin.UT), timeMargin.UT, KACAlarm.AlarmTypeEnum.Transfer, AddActions, XferTargetBodies[i]));
-                    //        }
-                    //        _ShowAddPane = false;
-                    //    }
-                    //    GUILayout.EndHorizontal();
-                    //}
-
                     //Formula based - add new alarm
                     if (DrawAddAlarm(new KSPDateTime(KACWorkerGameState.CurrentTime.UT + XferTargetBodies[intXferCurrentTarget].AlignmentTime.UT),
                         XferTargetBodies[intXferCurrentTarget].AlignmentTime, new KSPTimeSpan(XferTargetBodies[intXferCurrentTarget].AlignmentTime.UT - timeMargin.UT)))
@@ -1827,42 +1787,15 @@ namespace KerbalAlarmClock
                     //Model based
                     if (XferCurrentTargetEventTime != null)
                     {
-                        ////Formula based - Add All Alarms
-                        //if (settings.AlarmXferDisplayList)
-                        //{
-                        //    intAddXferHeight += 28;
-                        //    GUILayout.BeginHorizontal();
-                        //    GUILayout.FlexibleSpace();
-                        //    if (GUILayout.Button(new GUIContent("Create Alarms for All", "Create Alarms for all listed transfers"), new GUIStyle(KACResources.styleAddXferOriginButton)
-                        //        fixedWidth = 140
-                        //    ))
-                        //    {
-                        //        for (int i = 0; i < XferTargetBodies.Count; i++)
-                        //        {
-                        //            String strVesselID = "";
-                        //            if (blnAlarmAttachToVessel) strVesselID = KACWorkerGameState.CurrentVessel.id.ToString();
-                        //            TransferStrings ts = BuildTransferStrings(i, false);
-                        //            KACAlarm alarmNew = new KACAlarm(strVesselID, ts.AlarmName, (blnRepeatingAlarmFlag ? "Alarm Repeats\r\n" : "") + ts.AlarmNotes + "\r\n\tMargin: " +
-                        //                new KSPTimeSpan(timeMargin.UT).ToStringStandard(TimeSpanStringFormatsEnum.IntervalLongTrimYears), (lstXferCurrentTargetEventTime[i].UT - timeMargin.UT),
-                        //                timeMargin.UT, KACAlarm.AlarmTypeEnum.TransferModelled, AddActions, XferTargetBodies[i]);
-                        //            alarmNew.RepeatAlarm = blnRepeatingAlarmFlag;
-                        //            alarms.Add(alarmNew);
-                        //        }
-                        //        _ShowAddPane = false;
-                        //    }
-                        //    GUILayout.EndHorizontal();
-                        //}
-
-                        if (DrawAddAlarm(XferCurrentTargetEventTime,
-                                    new KSPTimeSpan(XferCurrentTargetEventTime.UT - KACWorkerGameState.CurrentTime.UT),
-                                    new KSPTimeSpan(XferCurrentTargetEventTime.UT - KACWorkerGameState.CurrentTime.UT - timeMargin.UT),
-                                    true))
+                        if (DrawAddAlarm(XferCurrentTargetEventTime, new KSPTimeSpan(XferCurrentTargetEventTime.UT - KACWorkerGameState.CurrentTime.UT),
+                            new KSPTimeSpan(XferCurrentTargetEventTime.UT - KACWorkerGameState.CurrentTime.UT - timeMargin.UT), true))
                         {
                             String strVesselID = "";
-                            if (blnAlarmAttachToVessel) strVesselID = KACWorkerGameState.CurrentVessel.id.ToString();
-                            KACAlarm alarmNew = new KACAlarm(strVesselID, strAlarmName, (blnRepeatingAlarmFlag ? Localizer.Format("#LOC_KAC_161") + "\n" : "") + strAlarmNotes + "\n" + Localizer.Format("#LOC_KAC_86") + " " +
-                                new KSPTimeSpan(timeMargin.UT).ToStringStandard(TimeSpanStringFormatsEnum.IntervalLongTrimYears), (XferCurrentTargetEventTime.UT - timeMargin.UT), timeMargin.UT, KACAlarm.AlarmTypeEnum.TransferModelled,
-                                AddActions, XferTargetBodies[intXferCurrentTarget]);
+                            if (blnAlarmAttachToVessel)
+                                strVesselID = KACWorkerGameState.CurrentVessel.id.ToString();
+                            KACAlarm alarmNew = new KACAlarm(strVesselID, strAlarmName, (blnRepeatingAlarmFlag ? Localizer.Format("#LOC_KAC_161") + "\n" : "") + strAlarmNotes + "\n" +
+                                Localizer.Format("#LOC_KAC_86") + " " + new KSPTimeSpan(timeMargin.UT).ToStringStandard(TimeSpanStringFormatsEnum.IntervalLongTrimYears),
+                                (XferCurrentTargetEventTime.UT - timeMargin.UT), timeMargin.UT, KACAlarm.AlarmTypeEnum.TransferModelled, AddActions, XferTargetBodies[intXferCurrentTarget]);
                             alarmNew.RepeatAlarm = blnRepeatingAlarmFlag;
                             alarms.Add(alarmNew);
                             //settings.Save();
@@ -1883,7 +1816,6 @@ namespace KerbalAlarmClock
                 LogFormatted(ex.Message);
                 LogFormatted(ex.StackTrace);
             }
-            //intAddXferHeight += intTestheight4;
             GUILayout.EndVertical();
         }
 
@@ -1892,7 +1824,7 @@ namespace KerbalAlarmClock
 
         internal void FillAddMessagesWindow(int WindowID)
         {
-            GUILayout.BeginVertical();
+            GUILayout.BeginVertical(GUILayout.ExpandHeight(false));
             GUILayout.Label(Localizer.Format("#LOC_KAC_257"), KACResources.styleAddHeadingNoWrap);
             String strVesselName = Localizer.Format("#LOC_KAC_258");
             if (KACWorkerGameState.CurrentVessel != null && blnAlarmAttachToVessel)
@@ -1908,6 +1840,9 @@ namespace KerbalAlarmClock
             GUILayout.Label(Localizer.Format("#LOC_KAC_259"), KACResources.styleAddHeadingNoWrap);
             Single fltNotesAreaHeight = Math.Min(styleMsg.CalcHeight(new GUIContent(strAlarmNotes), 184), fltMaxNotesHeight);
             strAlarmNotes = TruncateInput(GUILayout.TextArea(strAlarmNotes, KACResources.styleAddMessageField, GUILayout.Height(fltNotesAreaHeight), GUILayout.MaxWidth(184)).Replace("|", ""), 150);
+            Rect rectMessagesContentEnd = GUILayoutUtility.GetRect(0, 1);
+            if (Event.current.type == EventType.Repaint)
+                intAddMessagesWindowHeightLatch = (Int32)(rectMessagesContentEnd.y + KACResources.styleWindow.padding.bottom + 5.5f);
             GUILayout.EndVertical();
         }
     }

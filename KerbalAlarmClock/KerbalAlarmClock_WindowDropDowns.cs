@@ -95,7 +95,6 @@ namespace KerbalAlarmClock
             }
         }
 
-
         internal void DestroyDropDowns()
         {
             ddlChecksPerSec.OnSelectionChanged -= ddlChecksPerSec_OnSelectionChanged;
@@ -193,12 +192,8 @@ namespace KerbalAlarmClock
             switch (settings.SelectedCalendar)
             {
                 case CalendarTypeEnum.KSPStock: KSPDateStructure.SetKSPStockCalendar(); break;
-                case CalendarTypeEnum.Earth:
-                    KSPDateStructure.SetEarthCalendar(settings.EarthEpoch);
-                    break;
-                case CalendarTypeEnum.Custom:
-                    KSPDateStructure.SetCustomCalendar();
-                    break;
+                case CalendarTypeEnum.Earth: KSPDateStructure.SetEarthCalendar(settings.EarthEpoch); break;
+                case CalendarTypeEnum.Custom: KSPDateStructure.SetCustomCalendar(); break;
                 default: KSPDateStructure.SetKSPStockCalendar(); break;
             }
         }
@@ -257,7 +252,9 @@ namespace KerbalAlarmClock
             internal void DisposeAll()
             {
                 foreach (DropDownList ddlTemp in this)
+                {
                     ddlTemp.Dispose();
+                }
                 this.Clear();
             }
 
@@ -329,7 +326,6 @@ namespace KerbalAlarmClock
                     }
                 }
             }
-
         }
 
         public class DropDownList
@@ -646,7 +642,8 @@ namespace KerbalAlarmClock
                         iPad = 1;
 
                         //Draw paging buttons
-                        GUI.Label(new Rect(rectListBox) { x = rectListBox.x + ListBoxPadding.left, height = 20 }, String.Format(Localizer.Format("#LOC_KAC_180") + " {0}/{1:0}", ListPageNum + 1, Math.Floor((Single)Items.Count / ListPageLength) + 1), stylePager);
+                        GUI.Label(new Rect(rectListBox) { x = rectListBox.x + ListBoxPadding.left, height = 20 }, String.Format(Localizer.Format("#LOC_KAC_180") +
+                            " {0}/{1:0}", ListPageNum + 1, Math.Floor((Single)Items.Count / ListPageLength) + 1), stylePager);
                         GUI.Button(new Rect(rectListBox) { x = rectListBox.x + rectListBox.width - 80 - ListBoxPadding.right, y = rectListBox.y + 2, width = 40, height = 16 }, Localizer.Format("#LOC_KAC_330"));
                         GUI.Button(new Rect(rectListBox) { x = rectListBox.x + rectListBox.width - 40 - ListBoxPadding.right, y = rectListBox.y + 2, width = 40, height = 16 }, Localizer.Format("#LOC_KAC_331"));
                     }

@@ -227,7 +227,6 @@ namespace KerbalAlarmClock
 
             GUILayout.Label(Localizer.Format("#LOC_KAC_375"), KACResources.styleAddSectionHeadingNoWrap);
 
-
             using (new GUILayout.VerticalScope(KACResources.styleAddFieldAreas))
             {
                 if (DrawCheckbox(ref settings.ConfirmAlarmDeletes, Localizer.Format("#LOC_KAC_376")))
@@ -299,7 +298,6 @@ namespace KerbalAlarmClock
                     }
                 }
             }
-
         }
 
         private void WindowLayout_SettingsSpecifics_Default()
@@ -311,9 +309,7 @@ namespace KerbalAlarmClock
             GUILayout.BeginHorizontal();
             GUILayout.Label(Localizer.Format("#LOC_KAC_392"), KACResources.styleAddHeadingNoWrap, GUILayout.Width(90));
             if (DrawRadioList(ref settings.AlarmPosition, Localizer.Format("#LOC_KAC_393"), Localizer.Format("#LOC_KAC_394"), Localizer.Format("#LOC_KAC_395")))
-            {
                 settings.Save();
-            }
             GUILayout.EndHorizontal();
 
             //Default Alarm Action
@@ -337,21 +333,13 @@ namespace KerbalAlarmClock
             GUILayout.Label(Localizer.Format("#LOC_KAC_398"), KACResources.styleAddSectionHeadingNoWrap);
             GUILayout.BeginVertical(KACResources.styleAddFieldAreas);
             if (DrawCheckbox(ref settings.WarpToEnabled, new GUIContent(Localizer.Format("#LOC_KAC_399"), Localizer.Format("#LOC_KAC_400"))))
-            {
                 settings.Save();
-            }
             if (DrawCheckbox(ref settings.WarpToRequiresConfirm, new GUIContent(Localizer.Format("#LOC_KAC_401"), Localizer.Format("#LOC_KAC_402"))))
-            {
                 settings.Save();
-            }
             if (DrawCheckbox(ref settings.WarpToTipsHidden, new GUIContent(Localizer.Format("#LOC_KAC_403"), Localizer.Format("#LOC_KAC_404"))))
-            {
                 settings.Save();
-            }
             if (DrawCheckbox(ref settings.WarpToHideWhenManGizmoShown, new GUIContent(Localizer.Format("#LOC_KAC_405"), Localizer.Format("#LOC_KAC_406"))))
-            {
                 settings.Save();
-            }
 
             GUILayout.BeginHorizontal();
             String strTemp = settings.WarpToDupeProximitySecs.ToString("0");
@@ -385,9 +373,7 @@ namespace KerbalAlarmClock
                 }
             }
             GUILayout.EndHorizontal();
-
             GUILayout.EndVertical();
-
             GUILayout.Label(Localizer.Format("#LOC_KAC_409"), KACResources.styleAddSectionHeadingNoWrap);
             GUILayout.BeginVertical(KACResources.styleAddFieldAreas);
 
@@ -426,9 +412,7 @@ namespace KerbalAlarmClock
             if (settings.AlarmAddManAuto)
             {
                 if (DrawCheckbox(ref settings.AlarmAddManAuto_andRemove, new GUIContent(Localizer.Format("#LOC_KAC_417"))))
-                {
                     settings.Save();
-                }
                 GUILayout.Label(Localizer.Format("#LOC_KAC_418"), KACResources.styleAddHeading);
                 if (DrawTimeEntry(ref timeAutoManNodeThreshold, KACTimeStringArray.TimeEntryPrecisionEnum.Hours, Localizer.Format("#LOC_KAC_419"), 100, 40, 20, KACResources.styleAddHeadingNoWrap))
                 {
@@ -439,9 +423,7 @@ namespace KerbalAlarmClock
 
                 GUILayout.Label(Localizer.Format("#LOC_KAC_420"), KACResources.styleAddSectionHeadingNoWrap);
                 if (DrawAlarmActionChoice4(ref settings.AlarmAddManAuto_Action, Localizer.Format("#LOC_KAC_421"), 108))
-                {
                     settings.Save();
-                }
                 if (DrawTimeEntry(ref timeAutoManNodeMargin, KACTimeStringArray.TimeEntryPrecisionEnum.Hours, Localizer.Format("#LOC_KAC_77"), 100, 40, 20, KACResources.styleAddHeadingNoWrap))
                 {
                     //convert it and save it in the settings
@@ -451,14 +433,14 @@ namespace KerbalAlarmClock
 
             }
             GUILayout.EndVertical();
-
             GUILayout.Label(Localizer.Format("#LOC_KAC_422"), KACResources.styleAddSectionHeadingNoWrap);
             GUILayout.BeginVertical(KACResources.styleAddFieldAreas);
 
             if (DrawAlarmActionChoice4(ref settings.AlarmAddManQuickAction, Localizer.Format("#LOC_KAC_423"), 108))
                 settings.Save();
 
-                if (DrawTimeEntry(ref timeQuickManNodeMargin, KACTimeStringArray.TimeEntryPrecisionEnum.Hours, Localizer.Format("#LOC_KAC_424"), 100, 40, 20, KACResources.styleAddHeadingNoWrap))
+
+            if (DrawTimeEntry(ref timeQuickManNodeMargin, KACTimeStringArray.TimeEntryPrecisionEnum.Hours, Localizer.Format("#LOC_KAC_424"), 100, 40, 20, KACResources.styleAddHeadingNoWrap))
             {
                 //convert it and save it in the settings
                 settings.AlarmAddManQuickMargin = timeQuickManNodeMargin.UT;
@@ -467,9 +449,7 @@ namespace KerbalAlarmClock
             GUILayout.EndVertical();
             GUILayout.Label(Localizer.Format("#LOC_KAC_425"), KACResources.styleAddSectionHeadingNoWrap);
             GUILayout.BeginVertical(KACResources.styleAddFieldAreas);
-
             GUILayout.BeginHorizontal();
-
             GUILayout.Label(Localizer.Format("#LOC_KAC_426"), KACResources.styleAddHeadingNoWrap);
             ddlSettingsKERNodeMargin.DrawButton();
             GUILayout.EndHorizontal();
@@ -486,9 +466,7 @@ namespace KerbalAlarmClock
                 settings.Save();
                 //if it was turned on then force a recalc regardless of the gap
                 if (settings.AlarmSOIRecalc)
-                {
                     RecalcSOIAlarmTimes(true);
-                }
             }
 
             if (DrawCheckbox(ref settings.AlarmAddSOIAuto, new GUIContent(Localizer.Format("#LOC_KAC_429"), String.Format(strAlarmDescSOI, settings.AlarmAddSOIAutoThreshold))))
@@ -515,9 +493,7 @@ namespace KerbalAlarmClock
                 //GUILayout.EndHorizontal();
                 GUILayout.Label(Localizer.Format("#LOC_KAC_434"), KACResources.styleAddSectionHeadingNoWrap);
                 if (DrawAlarmActionChoice4(ref settings.AlarmOnSOIChange_Action, Localizer.Format("#LOC_KAC_421"), 108))
-                {
                     settings.Save();
-                }
                 if (DrawTimeEntry(ref timeAutoSOIMargin, KACTimeStringArray.TimeEntryPrecisionEnum.Hours, Localizer.Format("#LOC_KAC_77"), 100, 40, 20, KACResources.styleAddHeadingNoWrap))
                 {
                     //convert it and save it in the settings
@@ -527,14 +503,13 @@ namespace KerbalAlarmClock
 
             }
             GUILayout.EndVertical();
-
             GUILayout.Label(Localizer.Format("#LOC_KAC_435"), KACResources.styleAddSectionHeadingNoWrap);
             GUILayout.BeginVertical(KACResources.styleAddFieldAreas);
 
             if (DrawAlarmActionChoice4(ref settings.AlarmAddSOIQuickAction, Localizer.Format("#LOC_KAC_423"), 108))
                 settings.Save();
 
-                if (DrawTimeEntry(ref timeQuickSOIMargin, KACTimeStringArray.TimeEntryPrecisionEnum.Hours, Localizer.Format("#LOC_KAC_424"), 100, 40, 20, KACResources.styleAddHeadingNoWrap))
+            if (DrawTimeEntry(ref timeQuickSOIMargin, KACTimeStringArray.TimeEntryPrecisionEnum.Hours, Localizer.Format("#LOC_KAC_424"), 100, 40, 20, KACResources.styleAddHeadingNoWrap))
             {
                 //convert it and save it in the settings
                 settings.AlarmAddSOIQuickMargin = timeQuickSOIMargin.UT;
@@ -549,10 +524,9 @@ namespace KerbalAlarmClock
             GUILayout.Label(Localizer.Format("#LOC_KAC_436"), KACResources.styleAddSectionHeadingNoWrap);
             GUILayout.BeginVertical(KACResources.styleAddFieldAreas);
             if (DrawAlarmActionChoice4(ref settings.AlarmOnContractDeadline_Action, Localizer.Format("#LOC_KAC_421"), 108))
-            {
                 settings.Save();
-            }
-                if (DrawTimeEntry(ref timeContractDeadlineMargin, KACTimeStringArray.TimeEntryPrecisionEnum.Days, Localizer.Format("#LOC_KAC_77"), 100, 40, 20, KACResources.styleAddHeadingNoWrap))
+
+            if (DrawTimeEntry(ref timeContractDeadlineMargin, KACTimeStringArray.TimeEntryPrecisionEnum.Days, Localizer.Format("#LOC_KAC_77"), 100, 40, 20, KACResources.styleAddHeadingNoWrap))
             {
                 //convert it and save it in the settings
                 settings.AlarmOnContractDeadlineMargin = timeContractDeadlineMargin.UT;
@@ -575,10 +549,8 @@ namespace KerbalAlarmClock
             GUILayout.Label(Localizer.Format("#LOC_KAC_440"), KACResources.styleAddSectionHeadingNoWrap);
             GUILayout.BeginVertical(KACResources.styleAddFieldAreas);
             if (DrawAlarmActionChoice4(ref settings.AlarmOnContractExpire_Action, Localizer.Format("#LOC_KAC_421"), 108))
-            {
                 settings.Save();
-            }
-                if (DrawTimeEntry(ref timeContractExpireMargin, KACTimeStringArray.TimeEntryPrecisionEnum.Days, Localizer.Format("#LOC_KAC_77"), 100, 40, 20, KACResources.styleAddHeadingNoWrap))
+            if (DrawTimeEntry(ref timeContractExpireMargin, KACTimeStringArray.TimeEntryPrecisionEnum.Days, Localizer.Format("#LOC_KAC_77"), 100, 40, 20, KACResources.styleAddHeadingNoWrap))
             {
                 //convert it and save it in the settings
                 settings.AlarmOnContractExpireMargin = timeContractExpireMargin.UT;
@@ -605,9 +577,7 @@ namespace KerbalAlarmClock
             GUILayout.BeginVertical(KACResources.styleAddFieldAreas);
 
             if (DrawCheckbox(ref settings.AlarmCrewDefaultStoreNode, new GUIContent(Localizer.Format("#LOC_KAC_167"))))
-            {
                 settings.Save();
-            }
 
             GUILayout.EndVertical();
 
@@ -619,9 +589,7 @@ namespace KerbalAlarmClock
                 settings.Save();
                 //if it was turned on then force a recalc regardless of the gap
                 if (settings.AlarmNodeRecalc)
-                {
                     RecalcNodeAlarmTimes(true);
-                }
             }
 
             GUILayout.Label(Localizer.Format("#LOC_KAC_446"), KACResources.styleAddSectionHeadingNoWrap);
@@ -646,9 +614,7 @@ namespace KerbalAlarmClock
                 settings.Save();
                 //if it was turned on then force a recalc regardless of the gap
                 if (settings.AlarmXferRecalc)
-                {
                     RecalcTransferAlarmTimes(true);
-                }
             }
             GUILayout.EndVertical();
         }
@@ -673,9 +639,7 @@ namespace KerbalAlarmClock
             GUILayout.BeginVertical();
             GUILayout.Space(-5);
             if (DrawCheckbox(ref settings.AlarmsVolumeFromUI, Localizer.Format("#LOC_KAC_451")))
-            {
                 settings.Save();
-            }
             GUILayout.BeginHorizontal();
             GUILayout.Space(10);
             if (settings.AlarmsVolumeFromUI)
@@ -727,9 +691,7 @@ namespace KerbalAlarmClock
             else
             {
                 if (DrawToggle(ref sound.Enabled, sound.Name, KACResources.styleCheckbox, GUILayout.Width(100)))
-                {
                     settings.Save();
-                }
             }
             sound.ddl.DrawButton();
 
@@ -743,9 +705,7 @@ namespace KerbalAlarmClock
             GUILayout.BeginVertical(GUILayout.Width(60));
             GUILayout.Space(8);
             if (DrawHorizontalSlider(ref sound.RepeatCount, 1, 6, GUILayout.Width(60)))
-            {
                 settings.Save();
-            }
             GUILayout.EndVertical();
             GUILayout.Space(3);
             GUILayout.Label(sound.RepeatCount < 6 ? sound.RepeatCount.ToString() : Localizer.Format("#LOC_KAC_457"), KACResources.styleAddHeadingNoWrap, GUILayout.Width(14));
@@ -764,7 +724,8 @@ namespace KerbalAlarmClock
             //    if (DrawCheckbox(ref settings.UseBlizzyToolbarIfAvailable, "Use Toolbar Button instead of KAC Button"))
             //    {
             //        DestroyToolbarButton(btnToolbarKAC);
-            //        if (settings.UseBlizzyToolbarIfAvailable) InitToolbarButton();
+            //        if (settings.UseBlizzyToolbarIfAvailable)
+            //            InitToolbarButton();
             //        settings.Save();
             //    }
             //}
@@ -788,9 +749,7 @@ namespace KerbalAlarmClock
                     if (DrawCheckbox(ref settings.WindowRememberLastOpenStatus, new GUIContent(Localizer.Format("#LOC_KAC_459"), Localizer.Format("#LOC_KAC_460"))))
                     {
                         if (b != settings.WindowRememberLastOpenStatus)
-                        {
                             settings.Save();
-                        }
                     }
                 }
             }
@@ -924,7 +883,6 @@ namespace KerbalAlarmClock
         {
             //Update Check Area
             GUILayout.Label(Localizer.Format("#LOC_KAC_482"), KACResources.styleAddSectionHeadingNoWrap);
-
             GUILayout.BeginVertical(KACResources.styleAddFieldAreas, GUILayout.Height(intUpdateBoxheight));
             GUILayout.BeginHorizontal();
             if (DrawToggle(ref settings.DailyVersionCheck, Localizer.Format("#LOC_KAC_483"), KACResources.styleCheckbox, GUILayout.ExpandWidth(true)))
@@ -972,7 +930,6 @@ namespace KerbalAlarmClock
 
             //Useful Links Area
             GUILayout.Label(Localizer.Format("#LOC_KAC_359"), KACResources.styleAddSectionHeadingNoWrap);
-
             GUILayout.BeginVertical(KACResources.styleAddFieldAreas);
             GUILayout.BeginHorizontal();
             GUILayout.BeginVertical();

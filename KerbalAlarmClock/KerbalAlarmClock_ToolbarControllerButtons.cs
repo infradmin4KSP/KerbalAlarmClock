@@ -29,13 +29,9 @@ namespace KerbalAlarmClock
         internal static void ChangeSceneVisibility(ApplicationLauncher.AppScenes scene, bool visible)
         {
             if (visible)
-            {
                 sceneVisibility |= (ApplicationLauncher.AppScenes)scene;
-            }
             else
-            {
                 sceneVisibility &= ~(ApplicationLauncher.AppScenes)scene;
-            }
         }
 
         #region NO_NAME
@@ -47,8 +43,7 @@ namespace KerbalAlarmClock
         {
             //LogFormatted($"InitToolbarControlbutton, settings.ButtonStyleToDisplay: {settings.ButtonStyleToDisplay}  KACToolbarAPI.buttonVisibility: {KACToolbarAPI.buttonVisibility}");
             ToolbarControl btnReturn = null;
-            if (settings.ButtonStyleToDisplay == Settings.ButtonStyleEnum.Basic ||
-                KACToolbarAPI.buttonVisibility == false)
+            if (settings.ButtonStyleToDisplay == Settings.ButtonStyleEnum.Basic || KACToolbarAPI.buttonVisibility == false)
                 return null;
             try
             {
@@ -56,19 +51,10 @@ namespace KerbalAlarmClock
                 if (btnToolbarControl == null)
                 {
                     //         public void AddToAllToolbars(TC_ClickHandler onTrue, TC_ClickHandler onFalse, TC_ClickHandler onHover, TC_ClickHandler onHoverOut, TC_ClickHandler onEnable, TC_ClickHandler onDisable, ApplicationLauncher.AppScenes visibleInScenes, string nameSpace, string toolbarId, string largeToolbarIconActive, string largeToolbarIconInactive, string smallToolbarIconActive, string smallToolbarIconInactive, string toolTip = null);
-
                     btnReturn = gameObject.AddComponent<ToolbarControl>();
-                    btnReturn.AddToAllToolbars(
-                        onAppLaunchToggleOn, onAppLaunchToggleOff,
-                        onAppLaunchHoverOn, onAppLaunchHoverOff,
-                        null, null,
-                        sceneVisibility,
-                        MODID,
-                        "kacBtn",
-                        KACUtils.PathToolbarTexturePath + "/KACIconBig-Norm",
-                        KACUtils.PathToolbarTexturePath + "/KACIcon-Norm",
-                        MODNAME
-                    );
+                    btnReturn.AddToAllToolbars(onAppLaunchToggleOn, onAppLaunchToggleOff, onAppLaunchHoverOn, onAppLaunchHoverOff,
+                        null, null, sceneVisibility, MODID, "kacBtn", KACUtils.PathToolbarTexturePath + "/KACIconBig-Norm",
+                        KACUtils.PathToolbarTexturePath + "/KACIcon-Norm", MODNAME);
                 }
             }
             catch (Exception ex)

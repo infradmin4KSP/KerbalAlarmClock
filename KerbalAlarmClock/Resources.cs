@@ -735,6 +735,7 @@ namespace KerbalAlarmClock
         internal static GUIStyle styleContentEarthNoWrap;
         internal static GUIStyle styleButton;
         internal static GUIStyle styleLabel;
+        internal static GUIStyle styleAddMessageStretch;
         internal static GUIStyle styleLabelNoWrap;
         internal static GUIStyle styleFieldCaptionNoWrap;
         internal static GUIStyle styleLabelStretch;
@@ -893,6 +894,8 @@ namespace KerbalAlarmClock
             styleRedCrossButton.margin = new RectOffset(styleRedCrossButton.margin.left, styleRedCrossButton.margin.right, 0, 0);
 
             styleLabel = new GUIStyle(styleDefLabel);
+            styleAddMessageStretch = new GUIStyle(CurrentSkin.label);
+            styleAddMessageStretch.stretchWidth = true;
 
             styleLabelNoWrap = new GUIStyle(CurrentSkin.label);
             styleLabelNoWrap.wordWrap = false;

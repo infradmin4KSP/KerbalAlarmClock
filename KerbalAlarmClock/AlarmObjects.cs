@@ -566,7 +566,8 @@ namespace KerbalAlarmClock
     //    {
     //        this.Clear();
     //        MonoBehaviourExtended.LogFormatted("{0}", ManNodesToStore.Count);
-    //        if (ManNodesToStore == null) return this;
+    //        if (ManNodesToStore == null)
+    //            return this;
     //        foreach (ManeuverNode item in ManNodesToStore)
     //        {
     //            this.Add(new ManeuverNodeStorage(item));
@@ -701,7 +702,7 @@ namespace KerbalAlarmClock
             Boolean blnReturn = false;
             foreach (KACAlarm tmpAlarm in this)
             {
-                if (tmpAlarm.AlarmTime.UT > Planetarium.GetUniversalTime() && tmpAlarm.Enabled && !tmpAlarm.Actioned )
+                if (tmpAlarm.AlarmTime.UT > Planetarium.GetUniversalTime() && tmpAlarm.Enabled && !tmpAlarm.Actioned)
                     blnReturn = true;
             }
             return blnReturn;

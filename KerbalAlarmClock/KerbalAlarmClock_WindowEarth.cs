@@ -12,6 +12,7 @@ namespace KerbalAlarmClock
 {
 	public partial class KerbalAlarmClock
 	{
+		private Int32 intEarthAlarmButtonHeight = 0;
 		private void NewEarthAlarm()
 		{
 			AddType = KACAlarm.AlarmTypeEnum.EarthTime;
@@ -27,8 +28,7 @@ namespace KerbalAlarmClock
 		internal void FillEarthAlarmWindow(int WindowID)
 		{
 			GUILayout.BeginVertical();
-			intHeight_AddWindowCommon = 71;
-            WindowLayout_CommonFields3(ref strAlarmName, ref blnAlarmAttachToVessel, ref AddActions, ref timeMargin, AddType, intHeight_AddWindowCommon);
+            WindowLayout_CommonFields3(ref strAlarmName, ref blnAlarmAttachToVessel, ref AddActions, ref timeMargin, AddType);
 			GUILayout.Label(Localizer.Format("#LOC_KAC_333"), KACResources.styleAddSectionHeadingNoWrap);
 			GUILayout.BeginVertical(KACResources.styleAddFieldAreas);
 			GUILayout.BeginHorizontal();
@@ -59,8 +59,8 @@ namespace KerbalAlarmClock
 
 				//Bit at the bottom to add an alarm
 				int intLineHeight = 18;
-				GUILayout.BeginHorizontal(KACResources.styleAddAlarmArea);
-				GUILayout.BeginVertical();
+				GUILayout.BeginHorizontal(KACResources.styleAddAlarmArea, GUILayout.ExpandHeight(false));
+				GUILayout.BeginVertical(GUILayout.ExpandHeight(false));
 				GUILayout.BeginHorizontal();
 				GUILayout.Label(Localizer.Format("#LOC_KAC_200"), KACResources.styleAddHeadingNoWrap, GUILayout.Height(intLineHeight), GUILayout.Width(40), GUILayout.MaxWidth(40));
 				GUILayout.Label(dteWorking.ToLongTimeString(), KACResources.styleContentEarthNoWrap, GUILayout.Height(intLineHeight));
@@ -70,8 +70,11 @@ namespace KerbalAlarmClock
                 GUILayout.Label(TimeToAlarm.ToStringStandard(TimeSpanStringFormatsEnum.DateTimeFormatLong), KACResources.styleContentEarthNoWrap, GUILayout.Height(intLineHeight));
 				GUILayout.EndHorizontal();
 				GUILayout.EndVertical();
+				if (Event.current.type == EventType.Repaint)
+					intEarthAlarmButtonHeight = Mathf.CeilToInt(GUILayoutUtility.GetLastRect().height);
 				GUILayout.Space(10);
-				if (GUILayout.Button(Localizer.Format("#LOC_KAC_203"), KACResources.styleButton, GUILayout.Width(90), GUILayout.ExpandHeight(true)))
+				if (GUILayout.Button(Localizer.Format("#LOC_KAC_203"), KACResources.styleButton, GUILayout.Width(90),
+					intEarthAlarmButtonHeight > 0 ? GUILayout.Height(intEarthAlarmButtonHeight) : GUILayout.ExpandHeight(false)))
 				{
 					alarms.Add(new KACAlarm(null,strAlarmName,strAlarmNotes, EarthTimeEncode(DateTime.Now + tmAlarm), 0, KACAlarm.AlarmTypeEnum.EarthTime, AddActions));
 					//settings.SaveAlarms();
@@ -83,6 +86,9 @@ namespace KerbalAlarmClock
 			{
 				GUILayout.Label(Localizer.Format("#LOC_KAC_336"), GUILayout.ExpandWidth(true));
 			}
+			Rect rectEarthContentEnd = GUILayoutUtility.GetRect(0, 1);
+			if (Event.current.type == EventType.Repaint)
+				intAddWindowHeightLatch = Math.Max(intAddWindowMinimumHeight, (Int32)(rectEarthContentEnd.y + 5.5f));
 			GUILayout.EndVertical();
 			SetTooltipText();
 		}

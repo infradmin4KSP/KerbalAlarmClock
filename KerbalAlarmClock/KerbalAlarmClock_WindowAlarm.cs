@@ -94,8 +94,8 @@ namespace KerbalAlarmClock
 		internal void FillAlarmWindow(int windowID)
 		{
             KACAlarm tmpAlarm = alarms.GetByWindowID(windowID);
-
-			if (tmpAlarm == null) return;
+			if (tmpAlarm == null)
+				return;
 
             GUILayout.BeginVertical();
 			GUILayout.BeginVertical(GUI.skin.textArea);
@@ -157,9 +157,12 @@ namespace KerbalAlarmClock
 				if (tmpAlarm.PauseGame)
 					FlightDriver.SetPause(false);
 
-				try { 
+				try
+				{ 
 					APIInstance_AlarmStateChanged(tmpAlarm, AlarmStateEventsEnum.Closed);
-				} catch (Exception ex) {
+				}
+				catch (Exception ex)
+				{
 					MonoBehaviourExtended.LogFormatted("Error Raising API Event-Closed Alarm: {0}\r\n{1}", ex.Message, ex.StackTrace);
 				} 
 
@@ -212,9 +215,7 @@ namespace KerbalAlarmClock
 		private static void DrawStoredVesselIDMissing(String VesselID)
 		{
 			if (!(VesselID == null || VesselID == "") && !StoredVesselExists(VesselID))
-			{
 				GUILayout.Label(Localizer.Format("#LOC_KAC_299"),KACResources.styleLabelWarning);
-			}
 		}
 		internal static Boolean StoredVesselExists(String VesselID)
 		{
@@ -225,10 +226,7 @@ namespace KerbalAlarmClock
         internal static Vessel StoredVessel(String VesselID)
         {
             if (VesselID == null || VesselID == "")
-            {
                 return null;
-            }
-
             try
             {
                 Guid g = new Guid(VesselID);
@@ -461,7 +459,9 @@ namespace KerbalAlarmClock
                                 PhaseAngle.DrawAngle(cbOrigin, cbTarget, dblPhase);
                             }
                             else
-                                PhaseAngle.HideAngle();
+							{
+								PhaseAngle.HideAngle();
+							}
                         }
                         if (DrawToggle(ref blnShowEjectAngle, Localizer.Format("#LOC_KAC_309"), KACResources.styleSmallButton, GUILayout.Width(180)))
                         {
@@ -472,7 +472,9 @@ namespace KerbalAlarmClock
                                 EjectAngle.DrawAngle(cbOrigin, dblEject, matchEjectRetro.Success);
                             }
                             else
-                                EjectAngle.HideAngle();
+							{
+								EjectAngle.HideAngle();
+							}
                         }
                         GUILayout.EndHorizontal();
 
@@ -487,11 +489,17 @@ namespace KerbalAlarmClock
                         GUILayout.Label(Localizer.Format("#LOC_KAC_310"));
                         return 1;
                     }
-                } else {
+                }
+				else
+				{
                     GUILayout.Label(Localizer.Format("#LOC_KAC_311"));
                     return 1;
                 }
-            } else { return 0; }
+            }
+			else 
+			{
+				return 0;
+			}
         }
 
         private int DrawAlarmActionButtons(KACAlarm tmpAlarm, out int NoOfDoubleLineButtons)
@@ -554,7 +562,6 @@ namespace KerbalAlarmClock
                         intReturnNoOfButtons++;
                         if (GUILayout.Button(Localizer.Format("#LOC_KAC_319"), KACResources.styleButton))
                         {
-
                             SetVesselActiveInTS(vTarget);
 
                             //FlightGlobals.Vessels.ForEach(v =>
