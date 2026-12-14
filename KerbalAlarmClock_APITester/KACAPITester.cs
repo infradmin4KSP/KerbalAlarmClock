@@ -13,7 +13,7 @@ using KACAPITester_KACWrapper;
 namespace KerbalAlarmClock_APITester
 {
     [KSPAddon(KSPAddon.Startup.Flight, false),
-    WindowInitials(Visible = true, Caption = "#LOC_KAC_524", DragEnabled = true)]
+    WindowInitials(Visible = true, Caption = "KAC API Tester", DragEnabled = true)]
     public class KACAPITester : MonoBehaviourWindow
     {
         internal override void Start()
@@ -46,9 +46,9 @@ namespace KerbalAlarmClock_APITester
 
         internal override void DrawWindow(int id)
         {
-            GUILayout.Label(Localizer.Format("#LOC_KAC_525") + " " + KACWrapper.AssemblyExists.ToString());
-            GUILayout.Label(Localizer.Format("#LOC_KAC_526") + " " + KACWrapper.InstanceExists.ToString());
-            GUILayout.Label(Localizer.Format("#LOC_KAC_527") + " " + KACWrapper.APIReady.ToString());
+            GUILayout.Label("Assembly:" + " " + KACWrapper.AssemblyExists.ToString());
+            GUILayout.Label("Instance:" + " " + KACWrapper.InstanceExists.ToString());
+            GUILayout.Label("APIReady:" + " " + KACWrapper.APIReady.ToString());
 
             //ifthe API hooked
             if (KACWrapper.APIReady)
@@ -67,34 +67,34 @@ namespace KerbalAlarmClock_APITester
                 }
 
                 //option to create a new alarm
-                if (GUILayout.Button(Localizer.Format("#LOC_KAC_529")))
+                if (GUILayout.Button("Create One"))
                 {
-                    String aID = KACWrapper.KAC.CreateAlarm(KACWrapper.KACAPI.AlarmTypeEnum.TransferModelled, Localizer.Format("#LOC_KAC_530"), Planetarium.GetUniversalTime() + 900);
+                    String aID = KACWrapper.KAC.CreateAlarm(KACWrapper.KACAPI.AlarmTypeEnum.TransferModelled, "Test", Planetarium.GetUniversalTime() + 900);
 
-                    KACWrapper.KAC.Alarms.First(z => z.ID == aID).Notes = Localizer.Format("#LOC_KAC_531");
+                    KACWrapper.KAC.Alarms.First(z => z.ID == aID).Notes = "FRED FLINTSTONE";
 
                 }
-                if (GUILayout.Button(Localizer.Format("#LOC_KAC_532")))
+                if (GUILayout.Button("Create Two"))
                 {
-                    String aID = KACWrapper.KAC.CreateAlarm(KACWrapper.KACAPI.AlarmTypeEnum.TransferModelled, Localizer.Format("#LOC_KAC_530"), Planetarium.GetUniversalTime() + 900);
+                    String aID = KACWrapper.KAC.CreateAlarm(KACWrapper.KACAPI.AlarmTypeEnum.TransferModelled, "Test", Planetarium.GetUniversalTime() + 900);
 
-                    KACWrapper.KAC.Alarms.First(z => z.ID == aID).Notes = Localizer.Format("#LOC_KAC_531");
+                    KACWrapper.KAC.Alarms.First(z => z.ID == aID).Notes = "FRED FLINTSTONE";
                     KACWrapper.KAC.Alarms.First(z => z.ID == aID).AlarmMargin = 300;
                 }
 
                 GUILayout.BeginHorizontal();
                 UT = GUILayout.TextField(UT);
-                if (GUILayout.Button(Localizer.Format("#LOC_KAC_533")))
+                if (GUILayout.Button("ChangeTime"))
                 {
                     KACWrapper.KAC.Alarms.First().AlarmTime = Convert.ToDouble(UT);
                 }
                 GUILayout.EndHorizontal();
 
-                if (GUILayout.Button(Localizer.Format("#LOC_KAC_534")))
+                if (GUILayout.Button("Create DoNothing"))
                 {
-                    String aID = KACWrapper.KAC.CreateAlarm(KACWrapper.KACAPI.AlarmTypeEnum.TransferModelled, Localizer.Format("#LOC_KAC_530"), Planetarium.GetUniversalTime() + 900);
+                    String aID = KACWrapper.KAC.CreateAlarm(KACWrapper.KACAPI.AlarmTypeEnum.TransferModelled, "Test", Planetarium.GetUniversalTime() + 900);
 
-                    KACWrapper.KAC.Alarms.First(z => z.ID == aID).Notes = Localizer.Format("#LOC_KAC_531");
+                    KACWrapper.KAC.Alarms.First(z => z.ID == aID).Notes = "FRED FLINTSTONE";
                     KACWrapper.KAC.Alarms.First(z => z.ID == aID).AlarmMargin = 600;
                     KACWrapper.KAC.Alarms.First(z => z.ID == aID).AlarmAction = KACWrapper.KACAPI.AlarmActionEnum.DoNothing;
                 }

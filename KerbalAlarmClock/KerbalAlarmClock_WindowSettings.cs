@@ -12,12 +12,6 @@ namespace KerbalAlarmClock
         private Int32 intSettingsTab = 0;
         private Int32 intSettingsHeight = 334;
         private Int32 intSettingsHeightLatch = 0;
-        private Int32 intAlarmDefaultsBoxheight = 88;
-        private Int32 intManNodeBoxheight = 172;
-        private Int32 intManNodeBoxheightCollapsed = 30;
-        private Int32 intSOIBoxheight = 178;
-        private Int32 intSOIBoxheightCollapsed = 52;
-        private Int32 intUpdateBoxheight = 116;
 
         internal KACTimeStringArray timeDefaultMargin = new KACTimeStringArray(KACTimeStringArray.TimeEntryPrecisionEnum.Hours);
         private KACTimeStringArray timeAutoSOIMargin = new KACTimeStringArray(KACTimeStringArray.TimeEntryPrecisionEnum.Hours);
@@ -89,13 +83,12 @@ namespace KerbalAlarmClock
 
             GUIContent[] conTabstoShow = contSettingsTabs;
             if (settings.VersionAvailable) conTabstoShow = contSettingsTabsNewVersion;
-            intSettingsTab = GUILayout.Toolbar(intSettingsTab, conTabstoShow, KACResources.styleButton);
+            intSettingsTab = GUILayout.Toolbar(intSettingsTab, conTabstoShow, KACResources.styleSettingsTabButton);
 
             switch (intSettingsTab)
             {
                 case 0:
                     WindowLayout_SettingsGlobal();
-                    intSettingsHeight = 642;
                     break;
                 case 1:
                     GUILayout.BeginHorizontal();
@@ -106,49 +99,38 @@ namespace KerbalAlarmClock
                     {
                         case SettingsAlarmSpecsEnum.Default:
                             WindowLayout_SettingsSpecifics_Default();
-                            intSettingsHeight = 212;
                             break;
                         case SettingsAlarmSpecsEnum.WarpTo:
                             WindowLayout_SettingsSpecifics_WarpTo();
-                            intSettingsHeight = 474;
                             break;
                         case SettingsAlarmSpecsEnum.ManNode:
                             WindowLayout_SettingsSpecifics_ManNode();
-                            intSettingsHeight = settings.AlarmAddManAuto ? 447 : 284;
                             break;
                         case SettingsAlarmSpecsEnum.SOI:
                             WindowLayout_SettingsSpecifics_SOI();
-                            intSettingsHeight = settings.AlarmAddSOIAuto ? 406 : 259;
                             break;
                         case SettingsAlarmSpecsEnum.Contract:
                             WindowLayout_SettingsSpecifics_Contract();
-                            intSettingsHeight = 436;
                             break;
                         case SettingsAlarmSpecsEnum.Other:
                             WindowLayout_SettingsSpecifics_Other();
-                            intSettingsHeight = 333;
                             break;
                         default:
                             WindowLayout_SettingsSpecifics_Default();
-                            intSettingsHeight = 221;
                             break;
                     }
                     break;
                 case 2:
                     WindowLayout_SettingsAudio();
-                    intSettingsHeight = 543;
                     break;
                 case 3:
                     WindowLayout_SettingsIcons();
-                    intSettingsHeight = 604;
                     break;
                 case 4:
                     WindowLayout_SettingsCalendar();
-                    intSettingsHeight = settings.SelectedCalendar == CalendarTypeEnum.Earth ? 187 : 137;
                     break;
                 case 5:
                     WindowLayout_SettingsAbout();
-                    intSettingsHeight = 292;
                     break;
                 default:
                     break;
@@ -157,9 +139,60 @@ namespace KerbalAlarmClock
             //    intSettingsHeight -= intTestheight;
             Rect rectSettingsContentEnd = GUILayoutUtility.GetRect(0, 1);
             if (Event.current.type == EventType.Repaint)
-                intSettingsHeightLatch = (Int32)(rectSettingsContentEnd.y + 5.5f);
+            {
+                intSettingsHeightLatch = KACWindowHeights.Measure(rectSettingsContentEnd);
+                settingsHeights.Store(intSettingsHeightLatch);
+            }
             GUILayout.EndVertical();
             SetTooltipText();
+        }
+
+        // Height state: tab, Specifics page, the switches that fold sections or add rows, and a new version
+        // (it changes the tab bar on every tab and adds a row to About)
+        private int SettingsHeightKey()
+        {
+            int key = intSettingsTab;
+            switch (intSettingsTab)
+            {
+                case 1:
+                    key |= ((int)SettingsAlarmSpecSelected + 1) << 3;
+                    if ((SettingsAlarmSpecSelected == SettingsAlarmSpecsEnum.ManNode && settings.AlarmAddManAuto) ||
+                        (SettingsAlarmSpecSelected == SettingsAlarmSpecsEnum.SOI && settings.AlarmAddSOIAuto))
+                        key |= 1 << 7;
+                    break;
+                case 4:
+                    if (settings.SelectedCalendar == CalendarTypeEnum.Earth)
+                        key |= 1 << 7;
+                    break;
+            }
+            if (settings.VersionAvailable)
+                key |= 1 << 8;
+            return key;
+        }
+
+        // First-frame height, used only until the window has measured itself
+        private int SettingsHeightModel()
+        {
+            switch (intSettingsTab)
+            {
+                case 0: return 642;
+                case 1:
+                    switch (SettingsAlarmSpecSelected)
+                    {
+                        case SettingsAlarmSpecsEnum.Default: return 212;
+                        case SettingsAlarmSpecsEnum.WarpTo: return 474;
+                        case SettingsAlarmSpecsEnum.ManNode: return settings.AlarmAddManAuto ? 447 : (settings.SelectedSkin == Settings.DisplaySkin.Default ? 284 : 282);
+                        case SettingsAlarmSpecsEnum.SOI: return settings.AlarmAddSOIAuto ? 406 : 259;
+                        case SettingsAlarmSpecsEnum.Contract: return 436;
+                        case SettingsAlarmSpecsEnum.Other: return 333;
+                        default: return 221;
+                    }
+                case 2: return 543;
+                case 3: return 604;
+                case 4: return settings.SelectedCalendar == CalendarTypeEnum.Earth ? 187 : 137;
+                case 5: return settings.SelectedSkin == Settings.DisplaySkin.Default ? 286 : 276;
+                default: return intSettingsHeight;
+            }
         }
 
         private void WindowLayout_SettingsGlobal()
@@ -244,7 +277,7 @@ namespace KerbalAlarmClock
             GUIContent Saveheader = new GUIContent(Localizer.Format("#LOC_KAC_379"), Localizer.Format("#LOC_KAC_380"));
             GUILayout.Label(Saveheader, KACResources.styleAddSectionHeadingNoWrap);
 
-            using (new GUILayout.VerticalScope(KACResources.styleAddFieldAreas, GUILayout.Height(64)))
+            using (new GUILayout.VerticalScope(KACResources.styleAddFieldAreas))
             {
                 if (DrawCheckbox(ref settings.BackupSaves, Localizer.Format("#LOC_KAC_381")))
                     settings.Save();
@@ -303,7 +336,7 @@ namespace KerbalAlarmClock
         private void WindowLayout_SettingsSpecifics_Default()
         {
             GUILayout.Label(Localizer.Format("#LOC_KAC_391"), KACResources.styleAddSectionHeadingNoWrap);
-            GUILayout.BeginVertical(KACResources.styleAddFieldAreas, GUILayout.Height(intAlarmDefaultsBoxheight));
+            GUILayout.BeginVertical(KACResources.styleAddFieldAreas);
 
             //Alarm position
             GUILayout.BeginHorizontal();
@@ -399,7 +432,7 @@ namespace KerbalAlarmClock
         private void WindowLayout_SettingsSpecifics_ManNode()
         {
             GUILayout.Label(Localizer.Format("#LOC_KAC_415"), KACResources.styleAddSectionHeadingNoWrap);
-            GUILayout.BeginVertical(KACResources.styleAddFieldAreas, GUILayout.Height(settings.AlarmAddManAuto ? intManNodeBoxheight : intManNodeBoxheightCollapsed));
+            GUILayout.BeginVertical(KACResources.styleAddFieldAreas);
             if (DrawCheckbox(ref settings.AlarmAddManAuto, new GUIContent(Localizer.Format("#LOC_KAC_416"), String.Format(strAlarmDescMan, settings.AlarmAddManAutoThreshold))))
             {
                 settings.Save();
@@ -459,7 +492,7 @@ namespace KerbalAlarmClock
         {
             //Sphere of Influence Stuff
             GUILayout.Label(Localizer.Format("#LOC_KAC_427"), KACResources.styleAddSectionHeadingNoWrap);
-            GUILayout.BeginVertical(KACResources.styleAddFieldAreas, GUILayout.Height(settings.AlarmAddSOIAuto ? intSOIBoxheight : intSOIBoxheightCollapsed));
+            GUILayout.BeginVertical(KACResources.styleAddFieldAreas);
 
             if (DrawCheckbox(ref settings.AlarmSOIRecalc, new GUIContent(Localizer.Format("#LOC_KAC_428"))))
             {
@@ -771,8 +804,20 @@ namespace KerbalAlarmClock
             DrawIconPos(Localizer.Format("#LOC_KAC_465"), ApplicationLauncher.AppScenes.FLIGHT, false, ref blnTemp, ref settings.IconPos, ref settings.WindowVisible, ref settings.ClickThroughProtect_Flight);
             DrawIconPos(Localizer.Format("#LOC_KAC_466"), ApplicationLauncher.AppScenes.SPACECENTER, true, ref settings.IconShow_SpaceCenter, ref settings.IconPos_SpaceCenter, ref settings.WindowVisible_SpaceCenter, ref settings.ClickThroughProtect_KSC);
             DrawIconPos(Localizer.Format("#LOC_KAC_467"), ApplicationLauncher.AppScenes.TRACKSTATION, true, ref settings.IconShow_TrackingStation, ref settings.IconPos_TrackingStation, ref settings.WindowVisible_TrackingStation, ref settings.ClickThroughProtect_Tracking);
+            Boolean blnEditorIconShow = settings.IconShow_EditorVAB;
+            Rect rectEditorIconPos = settings.IconPos_EditorVAB;
             DrawIconPos(Localizer.Format("#LOC_KAC_468"), ApplicationLauncher.AppScenes.VAB | ApplicationLauncher.AppScenes.SPH, true, ref settings.IconShow_EditorVAB, ref settings.IconPos_EditorVAB, ref settings.WindowVisible_EditorVAB, ref settings.ClickThroughProtect_Editor);
+            if (settings.IconShow_EditorVAB != blnEditorIconShow)
+            {
+                settings.IconShow_EditorSPH = settings.IconShow_EditorVAB;
+                settings.WindowVisible_EditorSPH = settings.WindowVisible_EditorVAB;
+                settings.Save();
+            }
+            if (settings.IconPos_EditorVAB != rectEditorIconPos)
+                settings.IconPos_EditorSPH = settings.IconPos_EditorVAB;
         }
+
+        private Boolean blnIconPosUnsaved = false;
 
         private void DrawIconPos(String Title, ApplicationLauncher.AppScenes scene, Boolean Toggleable, ref Boolean IconShow, ref Rect IconPos, ref Boolean WindowVisible, ref Boolean ClickThroughProtect)
         {
@@ -795,6 +840,7 @@ namespace KerbalAlarmClock
             }
 
             GUILayout.Label(Localizer.Format("#LOC_KAC_471"), KACResources.styleAddSectionHeadingNoWrap);
+            Rect rectIconPosBefore = IconPos;
             //Now two columns
             GUILayout.BeginHorizontal();
             GUILayout.BeginVertical();
@@ -802,7 +848,7 @@ namespace KerbalAlarmClock
             GUILayout.Label(Localizer.Format("#LOC_KAC_472"), KACResources.styleAddHeadingNoWrap);
             GUILayout.Label(string.Format("{0}", Math.Floor((IconPos.xMin)).ToString()), KACResources.styleAddXferName, GUILayout.Width(50));
             GUILayout.EndHorizontal();
-            IconPos.xMin = Convert.ToInt32(Math.Floor(GUILayout.HorizontalSlider(IconPos.xMin, 0, Screen.width - 32)));
+            IconPos.xMin = Convert.ToInt32(Math.Floor(GUILayout.HorizontalSlider(IconPos.xMin, 0, KACUIScale.ScreenSize.x - 32)));
             IconPos.xMax = IconPos.xMin + 32;
             GUILayout.EndVertical();
             GUILayout.BeginVertical();
@@ -810,11 +856,13 @@ namespace KerbalAlarmClock
             GUILayout.Label(Localizer.Format("#LOC_KAC_473"), KACResources.styleAddHeadingNoWrap);
             GUILayout.Label(string.Format("{0}", Math.Floor((IconPos.yMin)).ToString()), KACResources.styleAddXferName, GUILayout.Width(50));
             GUILayout.EndHorizontal();
-            IconPos.yMin = Convert.ToInt32(Math.Floor(GUILayout.HorizontalSlider(IconPos.yMin, 0, Screen.height - 32)));
+            IconPos.yMin = Convert.ToInt32(Math.Floor(GUILayout.HorizontalSlider(IconPos.yMin, 0, KACUIScale.ScreenSize.y - 32)));
             IconPos.yMax = IconPos.yMin + 32;
             GUILayout.EndVertical();
             GUILayout.EndHorizontal();
             GUILayout.EndVertical();
+            if (IconPos != rectIconPosBefore)
+                blnIconPosUnsaved = true;
         }
 
         private void WindowLayout_SettingsCalendar()
@@ -883,7 +931,7 @@ namespace KerbalAlarmClock
         {
             //Update Check Area
             GUILayout.Label(Localizer.Format("#LOC_KAC_482"), KACResources.styleAddSectionHeadingNoWrap);
-            GUILayout.BeginVertical(KACResources.styleAddFieldAreas, GUILayout.Height(intUpdateBoxheight));
+            GUILayout.BeginVertical(KACResources.styleAddFieldAreas, GUILayout.Height(settings.SelectedSkin == Settings.DisplaySkin.Default ? 110 : 100));
             GUILayout.BeginHorizontal();
             if (DrawToggle(ref settings.DailyVersionCheck, Localizer.Format("#LOC_KAC_483"), KACResources.styleCheckbox, GUILayout.ExpandWidth(true)))
                 settings.Save();

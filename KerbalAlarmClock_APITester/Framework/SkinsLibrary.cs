@@ -137,9 +137,9 @@ namespace KSPPluginFramework
         private static void SetCurrentTooltip()
         {
             //Use the custom skin if it exists
-            if (StyleExists(_CurrentSkin, Localizer.Format("#LOC_KAC_588")))
+            if (StyleExists(_CurrentSkin, "Tooltip"))
             {
-                _CurrentTooltip = GetStyle(_CurrentSkin, Localizer.Format("#LOC_KAC_588"));
+                _CurrentTooltip = GetStyle(_CurrentSkin, "Tooltip");
             }
             else
             {

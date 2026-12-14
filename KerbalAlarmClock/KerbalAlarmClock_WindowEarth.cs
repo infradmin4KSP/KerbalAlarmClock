@@ -13,6 +13,16 @@ namespace KerbalAlarmClock
 	public partial class KerbalAlarmClock
 	{
 		private Int32 intEarthAlarmButtonHeight = 0;
+		private Boolean blnEarthTimeValid = true;
+
+		// Height state: its own entry, not the Add window's; an invalid time shows one line instead of the add area
+		private int EarthHeightKey()
+		{
+			return (int)KACAlarm.AlarmTypeEnum.EarthTime | ((int)KACWorkerGameState.CurrentGUIScene << 5) |
+				((KACWorkerGameState.CurrentVessel != null ? 1 : 0) << 10) | ((blnEarthTimeValid ? 1 : 0) << 11) |
+				(Math.Min(intEarthAlarmButtonHeight, 255) << 12);
+		}
+
 		private void NewEarthAlarm()
 		{
 			AddType = KACAlarm.AlarmTypeEnum.EarthTime;
@@ -52,6 +62,7 @@ namespace KerbalAlarmClock
 			{	        
 				DateTime dteWorking;
 				dteWorking=DateTime.ParseExact(strAlarmEarthHour + ":" + strAlarmEarthMin, "H:m", null);
+				blnEarthTimeValid = true;
 				TimeSpan tmAlarm = (dteWorking.TimeOfDay - DateTime.Now.TimeOfDay);
 				if (tmAlarm.TotalSeconds < 0)
 					tmAlarm = tmAlarm.Add(new TimeSpan(24, 0, 0));
@@ -84,11 +95,15 @@ namespace KerbalAlarmClock
 			}
 			catch (Exception)
 			{
+				blnEarthTimeValid = false;
 				GUILayout.Label(Localizer.Format("#LOC_KAC_336"), GUILayout.ExpandWidth(true));
 			}
 			Rect rectEarthContentEnd = GUILayoutUtility.GetRect(0, 1);
 			if (Event.current.type == EventType.Repaint)
-				intAddWindowHeightLatch = Math.Max(intAddWindowMinimumHeight, (Int32)(rectEarthContentEnd.y + 5.5f));
+			{
+				intAddWindowHeightLatch = Math.Max(intAddWindowMinimumHeight, KACWindowHeights.Measure(rectEarthContentEnd));
+				addHeights.Store(intAddWindowHeightLatch);
+			}
 			GUILayout.EndVertical();
 			SetTooltipText();
 		}

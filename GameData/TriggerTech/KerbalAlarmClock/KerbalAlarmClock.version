@@ -4,9 +4,9 @@
   "DOWNLOAD": "https://github.com/linuxgurugamer/KerbalAlarmClock/releases",
   "VERSION": {
     "MAJOR": 3,
-    "MINOR": 14,
-    "PATCH": 2,
-    "BUILD": 2
+    "MINOR": 15,
+    "PATCH": 0,
+    "BUILD": 0
   },
   "KSP_VERSION": {
     "MAJOR": 1,

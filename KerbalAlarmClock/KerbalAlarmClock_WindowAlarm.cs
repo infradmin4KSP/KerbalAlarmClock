@@ -32,12 +32,9 @@ namespace KerbalAlarmClock
 							if (tmpAlarm.AlarmWindowID == 0)
 							{
 								tmpAlarm.AlarmWindowID = rnd.Next(1, 2000000);
-								Single fScale = settings.UIScaleOverride ? settings.UIScaleValue : GameSettings.UI_SCALE;
-								tmpAlarm.AlarmWindow = new Rect((Screen.width / fScale / 2) - 160, (Screen.height / fScale / 2) - 100, 320, tmpAlarm.AlarmWindowHeight);
-								if (settings.AlarmPosition == 0)
-									tmpAlarm.AlarmWindow.x = 5;
-								else if (settings.AlarmPosition == 2)
-									tmpAlarm.AlarmWindow.x = Screen.width / fScale - tmpAlarm.AlarmWindow.width - 5;
+								tmpAlarm.AlarmWindowHeight = settings.SelectedSkin == Settings.DisplaySkin.Default ? 146 : 119;
+								tmpAlarm.AlarmWindow = new Rect(0, 0, 320, tmpAlarm.AlarmWindowHeight);
+								PlaceAlarmWindow(tmpAlarm);
 
 								//tmpAlarm.DeleteOnClose = settings.AlarmDeleteOnClose;
 							}
@@ -91,6 +88,19 @@ namespace KerbalAlarmClock
 			}
 		}
 
+		private void PlaceAlarmWindow(KACAlarm alarm)
+		{
+			Vector2 screenSize = KACUIScale.ScreenSize;
+			alarm.AlarmWindow.y = (screenSize.y / 2) - 100;
+			if (settings.AlarmPosition == 0)
+				alarm.AlarmWindow.x = 5;
+			else if (settings.AlarmPosition == 2)
+				alarm.AlarmWindow.x = screenSize.x - alarm.AlarmWindow.width - 5;
+			else
+				alarm.AlarmWindow.x = (screenSize.x / 2) - 160;
+			alarm.AlarmWindowScale = KACUIScale.Value;
+		}
+
 		internal void FillAlarmWindow(int windowID)
 		{
             KACAlarm tmpAlarm = alarms.GetByWindowID(windowID);
@@ -109,7 +119,7 @@ namespace KerbalAlarmClock
 				GUILayout.Label(Localizer.Format("#LOC_KAC_590") + " " + new KSPTimeSpan(tmpAlarm.AlarmMarginSecs).ToStringStandard(settings.TimeSpanFormat, 3) + ")", KACResources.styleAlarmMessageTimeNoWrap);
             GUILayout.EndHorizontal();
 
-			GUILayout.Label(tmpAlarm.Notes, KACResources.styleAlarmMessage);
+			GUILayout.Label(tmpAlarm.Notes, KACResources.styleAlarmMessage, GUILayout.ExpandWidth(true));
 
 			if (tmpAlarm.PauseGame)
 			{
@@ -129,15 +139,14 @@ namespace KerbalAlarmClock
 				DrawStoredVesselIDMissing(tmpAlarm.VesselID);
 			GUILayout.EndVertical();
 
-			int intNoOfActionButtons = 0;
 			int intNoOfActionButtonsDoubleLine = 0;
 			//if the alarm has a vessel ID/Kerbal associated
 			if (CheckVesselOrCrewForJump(tmpAlarm.VesselID,tmpAlarm.TypeOfAlarm))
 				//option to allow jumping from SC and TS
 				if (settings.AllowJumpFromViewOnly)
-					intNoOfActionButtons = DrawAlarmActionButtons(tmpAlarm, out intNoOfActionButtonsDoubleLine);
+					DrawAlarmActionButtons(tmpAlarm, out intNoOfActionButtonsDoubleLine);
 
-            intNoOfActionButtons += DrawTransferAngleButtons(tmpAlarm);
+            DrawTransferAngleButtons(tmpAlarm);
 
             //Work out the text
             String strText = Localizer.Format("#LOC_KAC_297");
@@ -171,12 +180,9 @@ namespace KerbalAlarmClock
 				//settings.SaveAlarms();
 			}
 		  
+			if (Event.current.type == EventType.Repaint)
+				tmpAlarm.AlarmWindowHeight = KACWindowHeights.MeasureLast(GUILayoutUtility.GetLastRect(), KACResources.styleButton);
 			GUILayout.EndVertical();
-
-			int intLines = tmpAlarm.Notes.Split("\r\n".ToCharArray(), StringSplitOptions.RemoveEmptyEntries).Length;
-            if (intLines == 0)
-				intLines = 1;
-            tmpAlarm.AlarmWindowHeight = 148 + ((tmpAlarm.PauseGame || tmpAlarm.HaltWarp) ? 18 : 0) + intLines * 16 + intNoOfActionButtons * 32 + intNoOfActionButtonsDoubleLine * 14;
 
 			SetTooltipText();
 			GUI.DragWindow();
@@ -300,13 +306,9 @@ namespace KerbalAlarmClock
 			{
 				//Edit the Alarm if its not yet passed
 				Double MarginStarting = alarmEdit.AlarmMarginSecs;
-				int intHeight_EditWindowCommon = 103 +
-					alarmEdit.Notes.Split("\r\n".ToCharArray(), StringSplitOptions.RemoveEmptyEntries).Length * 16;
-                if (alarmEdit.TypeOfAlarm != KACAlarm.AlarmTypeEnum.Raw && alarmEdit.TypeOfAlarm != KACAlarm.AlarmTypeEnum.EarthTime && alarmEdit.TypeOfAlarm != KACAlarm.AlarmTypeEnum.Crew && alarmEdit.TypeOfAlarm != KACAlarm.AlarmTypeEnum.ScienceLab)
-					intHeight_EditWindowCommon += 28;
 
                 AlarmActions atemp = alarmEdit.Actions;
-				WindowLayout_CommonFields(ref alarmEdit.Name, ref alarmEdit.Notes, ref atemp, ref alarmEdit.AlarmMarginSecs, alarmEdit.TypeOfAlarm, intHeight_EditWindowCommon);
+				WindowLayout_CommonFields(ref alarmEdit.Name, ref alarmEdit.Notes, ref atemp, ref alarmEdit.AlarmMarginSecs, alarmEdit.TypeOfAlarm);
                 alarmEdit.Actions = atemp;
 				//Adjust the UT of the alarm if the margin changed
 				if (alarmEdit.AlarmMarginSecs != MarginStarting)
@@ -341,28 +343,20 @@ namespace KerbalAlarmClock
                     GUILayout.Label(DateTime.Now.AddSeconds(alarmEdit.Remaining.UT).ToLongTimeString(), KACResources.styleAddHeadingNoWrap);
                 GUILayout.EndHorizontal();
 
-				int intNoOfActionButtons = 0;
 				int intNoOfActionButtonsDoubleLine = 0;
 				//if the alarm has a vessel ID/Kerbal associated
 				if (CheckVesselOrCrewForJump(alarmEdit.VesselID, alarmEdit.TypeOfAlarm))
 					//option to allow jumping from SC and TS
 					if (settings.AllowJumpFromViewOnly)
-						intNoOfActionButtons = DrawAlarmActionButtons(alarmEdit, out intNoOfActionButtonsDoubleLine);
+						DrawAlarmActionButtons(alarmEdit, out intNoOfActionButtonsDoubleLine);
 
-                intNoOfActionButtons += DrawTransferAngleButtons(alarmEdit);
+                DrawTransferAngleButtons(alarmEdit);
 
 				if (GUILayout.Button(Localizer.Format("#LOC_KAC_304"), KACResources.styleButton))
 				{
 					settings.Save();
 					_ShowEditPane = false;
 				}
-
-				//TODO: Edit the height of this for when we have big text in restore button
-				 intAlarmEditHeight = 197 + 16 + 20 + alarmEdit.Notes.Split("\r\n".ToCharArray(), StringSplitOptions.RemoveEmptyEntries).Length * 16 + intNoOfActionButtons * 32 + intNoOfActionButtonsDoubleLine*14;
-                if (alarmEdit.TypeOfAlarm != KACAlarm.AlarmTypeEnum.Raw && alarmEdit.TypeOfAlarm != KACAlarm.AlarmTypeEnum.Crew && alarmEdit.TypeOfAlarm != KACAlarm.AlarmTypeEnum.ScienceLab)
-					intAlarmEditHeight += 28;
-                if (alarmEdit.TypeOfAlarm==KACAlarm.AlarmTypeEnum.EarthTime)
-                    intAlarmEditHeight -= 28;
             }
 			else
 			{
@@ -372,9 +366,9 @@ namespace KerbalAlarmClock
 
 				GUILayout.BeginHorizontal();
 				GUILayout.Label(Localizer.Format("#LOC_KAC_82"), KACResources.styleAlarmMessageTimeNoWrap);
-				GUILayout.Label(alarmEdit.Name, KACResources.styleAlarmMessageTimeNoWrap);
+				GUILayout.Label(alarmEdit.Name, KACResources.styleAlarmMessageTimeNoWrapClip, GUILayout.MinWidth(0), GUILayout.ExpandWidth(true));
 				GUILayout.EndHorizontal();
-				GUILayout.Label(alarmEdit.Notes, KACResources.styleAlarmMessage);
+				GUILayout.Label(alarmEdit.Notes, KACResources.styleAlarmMessage, GUILayout.ExpandWidth(true));
 
 				//Draw warning if the vessel no longer exists
 				if (alarmEdit.TypeOfAlarm == KACAlarm.AlarmTypeEnum.Crew)
@@ -407,21 +401,20 @@ namespace KerbalAlarmClock
                     GUILayout.Label(DateTime.Now.AddSeconds(alarmEdit.Remaining.UT).ToLongTimeString(), KACResources.styleAddHeadingNoWrap);
                 GUILayout.EndHorizontal();
 
-				int intNoOfActionButtons = 0;
 				int intNoOfActionButtonsDoubleLine = 0;
 				//if the alarm has a vessel ID/Kerbal associated
 				if (CheckVesselOrCrewForJump(alarmEdit.VesselID, alarmEdit.TypeOfAlarm))
 					//option to allow jumping from SC and TS
 					if (settings.AllowJumpFromViewOnly)
-						intNoOfActionButtons = DrawAlarmActionButtons(alarmEdit, out intNoOfActionButtonsDoubleLine);
+						DrawAlarmActionButtons(alarmEdit, out intNoOfActionButtonsDoubleLine);
 
-                intNoOfActionButtons += DrawTransferAngleButtons(alarmEdit);
+                DrawTransferAngleButtons(alarmEdit);
 
                 if (GUILayout.Button(Localizer.Format("#LOC_KAC_304"), KACResources.styleButton))
 					_ShowEditPane = false;
-
-				intAlarmEditHeight = 152 + 20 + alarmEdit.Notes.Split("\r\n".ToCharArray(), StringSplitOptions.RemoveEmptyEntries).Length * 16 + intNoOfActionButtons * 32 + intNoOfActionButtonsDoubleLine * 14;
 			}
+			if (Event.current.type == EventType.Repaint)
+				intAlarmEditHeight = KACWindowHeights.MeasureLast(GUILayoutUtility.GetLastRect(), KACResources.styleButton);
 			SetTooltipText();
 		}
 		
@@ -451,7 +444,7 @@ namespace KerbalAlarmClock
 
                         GUILayout.BeginHorizontal();
 
-                        if (DrawToggle(ref blnShowPhaseAngle,Localizer.Format("#LOC_KAC_308"), KACResources.styleSmallButton, GUILayout.Width(180))){
+                        if (DrawToggle(ref blnShowPhaseAngle,Localizer.Format("#LOC_KAC_308"), KACResources.styleAngleButton, GUILayout.MinWidth(150))){
                             if (blnShowPhaseAngle)
                             {
                                 EjectAngle.HideAngle();
@@ -463,7 +456,8 @@ namespace KerbalAlarmClock
 								PhaseAngle.HideAngle();
 							}
                         }
-                        if (DrawToggle(ref blnShowEjectAngle, Localizer.Format("#LOC_KAC_309"), KACResources.styleSmallButton, GUILayout.Width(180)))
+                        GUILayout.FlexibleSpace();
+                        if (DrawToggle(ref blnShowEjectAngle, Localizer.Format("#LOC_KAC_309"), KACResources.styleAngleButton, GUILayout.MinWidth(150)))
                         {
                             if (blnShowEjectAngle)
                             {
@@ -486,13 +480,13 @@ namespace KerbalAlarmClock
                     }
                     catch (Exception)
                     {
-                        GUILayout.Label(Localizer.Format("#LOC_KAC_310"));
+                        GUILayout.Label(Localizer.Format("#LOC_KAC_310"), GUILayout.ExpandWidth(true));
                         return 1;
                     }
                 }
 				else
 				{
-                    GUILayout.Label(Localizer.Format("#LOC_KAC_311"));
+                    GUILayout.Label(Localizer.Format("#LOC_KAC_311"), GUILayout.ExpandWidth(true));
                     return 1;
                 }
             }
@@ -701,21 +695,22 @@ namespace KerbalAlarmClock
 		internal void ShowBackupFailedWindow(String Message)
 		{
 			BackupFailedMessage = Message;
-			Single fScale = settings.UIScaleOverride ? settings.UIScaleValue : GameSettings.UI_SCALE;
+			Vector2 screenSize = KACUIScale.ScreenSize;
 			GUIContent contFailMessage = new GUIContent(BackupFailedMessage);
 			float minwidth = 0; float maxwidth = 0;
 			KACResources.styleAddHeading.CalcMinMaxWidth(contFailMessage, out minwidth, out maxwidth);
+			int height = settings.SelectedSkin == Settings.DisplaySkin.Default ? 83 : 69;
 
 			switch (KACWorkerGameState.CurrentGUIScene)
 			{
 				case GameScenes.SPACECENTER: 
-					_WindowBackupFailedRect = new Rect((Screen.width / fScale - maxwidth - 20) , Screen.height / fScale - 90 - 41, maxwidth + 20, 90);
+					_WindowBackupFailedRect = new Rect((screenSize.x - maxwidth - 20) , screenSize.y - height - 41, maxwidth + 20, height);
 					break;
 				case GameScenes.TRACKSTATION: 
-					_WindowBackupFailedRect = new Rect((Screen.width / fScale - maxwidth - 20) , Screen.height / fScale - 90 - 41, maxwidth + 20, 90);
+					_WindowBackupFailedRect = new Rect((screenSize.x - maxwidth - 20) , screenSize.y - height - 41, maxwidth + 20, height);
 					break;
 				default: 
-					_WindowBackupFailedRect = new Rect((Screen.width / fScale - maxwidth - 20) , Screen.height / fScale - 90 - 122, maxwidth + 20, 90);
+					_WindowBackupFailedRect = new Rect((screenSize.x - maxwidth - 20) , screenSize.y - height - 122, maxwidth + 20, height);
 					break;
 			}
 			_ShowBackupFailedMessageAt=DateTime.Now;
@@ -753,7 +748,7 @@ namespace KerbalAlarmClock
 		internal void FillBackupFailedWindow(int windowID)
 		{
 			GUILayout.BeginVertical();
-			GUILayout.Label(new GUIContent(BackupFailedMessage), KACResources.styleAddHeading);
+			GUILayout.Label(new GUIContent(BackupFailedMessage), KACResources.styleAddHeadingNoWrap);
 			int SecsToClose = _ShowBackupFailedMessageForSecs - (int)DateTime.Now.Subtract(_ShowBackupFailedMessageAt).TotalSeconds;
 			if (GUILayout.Button(Localizer.Format("#LOC_KAC_323") + " (" + SecsToClose + " " + Localizer.Format("#LOC_KAC_324") + ")"))
 				ResetBackupFailedWindow();

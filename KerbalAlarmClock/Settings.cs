@@ -22,29 +22,31 @@ namespace KerbalAlarmClock
         }
 
         //Windows and Visible Settings
+        internal const Int32 MinimumWindowWidth = 350;
+        internal const Int32 MaximumWindowWidth = 1000;
         [Persistent] internal Boolean WindowVisible = false;
         [Persistent] internal Boolean WindowMinimized = false;
-        internal Rect WindowPos = new Rect(3, 55, 340, 45);
+        internal Rect WindowPos = new Rect(3, 55, MinimumWindowWidth, 45);
         [Persistent] private RectStorage WindowPositionStored = new RectStorage();
 
         [Persistent] internal Boolean WindowVisible_SpaceCenter = false;
         [Persistent] internal Boolean WindowMinimized_SpaceCenter = false;
-        internal Rect WindowPos_SpaceCenter = new Rect(3, 36, 340, 45);
+        internal Rect WindowPos_SpaceCenter = new Rect(3, 36, MinimumWindowWidth, 45);
         [Persistent] private RectStorage WindowPos_SpaceCenterStored = new RectStorage();
 
         [Persistent] internal Boolean WindowVisible_TrackingStation = false;
         [Persistent] internal Boolean WindowMinimized_TrackingStation = false;
-        internal Rect WindowPos_TrackingStation = new Rect(196, 45, 340, 45);
+        internal Rect WindowPos_TrackingStation = new Rect(196, 45, MinimumWindowWidth, 45);
         [Persistent] private RectStorage WindowPos_TrackingStationStored = new RectStorage();
 
         [Persistent] internal Boolean WindowVisible_EditorVAB = false;
         [Persistent] internal Boolean WindowMinimized_EditorVAB = false;
-        internal Rect WindowPos_EditorVAB = new Rect(270, 45, 340, 45);
+        internal Rect WindowPos_EditorVAB = new Rect(270, 45, MinimumWindowWidth, 45);
         [Persistent] private RectStorage WindowPos_EditorVABStored = new RectStorage();
 
         [Persistent] internal Boolean WindowVisible_EditorSPH = false;
         [Persistent] internal Boolean WindowMinimized_EditorSPH = false;
-        internal Rect WindowPos_EditorSPH = new Rect(270, 45, 340, 45);
+        internal Rect WindowPos_EditorSPH = new Rect(270, 45, MinimumWindowWidth, 45);
         [Persistent] private RectStorage WindowPos_EditorSPHStored = new RectStorage();
 
         [Persistent] internal Boolean WindowChildPosBelow = false;
@@ -341,6 +343,11 @@ namespace KerbalAlarmClock
             WindowPos_TrackingStation = WindowPos_TrackingStationStored.ToRect();
             WindowPos_EditorVAB = WindowPos_EditorVABStored.ToRect();
             WindowPos_EditorSPH = WindowPos_EditorSPHStored.ToRect();
+            WindowPos.width = Math.Max(WindowPos.width, MinimumWindowWidth);
+            WindowPos_SpaceCenter.width = Math.Max(WindowPos_SpaceCenter.width, MinimumWindowWidth);
+            WindowPos_TrackingStation.width = Math.Max(WindowPos_TrackingStation.width, MinimumWindowWidth);
+            WindowPos_EditorVAB.width = Math.Max(WindowPos_EditorVAB.width, MinimumWindowWidth);
+            WindowPos_EditorSPH.width = Math.Max(WindowPos_EditorSPH.width, MinimumWindowWidth);
             DateTime.TryParseExact(VersionCheckDate_AttemptStored, "yyyy-MM-dd", null, System.Globalization.DateTimeStyles.None, out VersionCheckDate_Attempt);
             DateTime.TryParseExact(VersionCheckDate_SuccessStored, "yyyy-MM-dd", null, System.Globalization.DateTimeStyles.None, out VersionCheckDate_Success);
 

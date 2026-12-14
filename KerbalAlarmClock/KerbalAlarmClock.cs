@@ -194,14 +194,7 @@ namespace KerbalAlarmClock
             GameEvents.onUIScaleChange.Add(OnUIScaleChange);
 
             GameEvents.onLevelWasLoaded.Add(onLevelWasLoaded);
-            if (settings.UIScaleOverride)
-            {
-                guiScale = new Vector2(settings.UIScaleValue, settings.UIScaleValue);
-            }
-            else
-            {
-                guiScale = new Vector2(GameSettings.UI_SCALE, GameSettings.UI_SCALE);
-            }
+            guiScale = new Vector2(KACUIScale.Value, KACUIScale.Value);
 
             blnFilterToVessel = false;
             if (HighLogic.LoadedScene == GameScenes.TRACKSTATION ||
@@ -290,6 +283,8 @@ namespace KerbalAlarmClock
         internal override void OnDestroy()
         {
             LogFormatted("Destroying the KerbalAlarmClock-{0}", MonoName);
+            if (blnIconPosUnsaved)
+                settings.Save();
 
             KACWorkerGameState.VesselChanged -= KACWorkerGameState_VesselChanged;
 
@@ -590,15 +585,7 @@ namespace KerbalAlarmClock
         /// </summary>
         internal static Vector2 MousePosScaled
         {
-            get
-            {
-                Vector2 mousePos = Input.mousePosition;
-                mousePos.y = Screen.height - mousePos.y;
-                Single fScale = settings.UIScaleOverride ? settings.UIScaleValue : GameSettings.UI_SCALE;
-                mousePos.x /= fScale;
-                mousePos.y /= fScale;
-                return mousePos;
-            }
+            get { return KACUIScale.MousePosition; }
         }
 
         public void onLevelWasLoaded(GameScenes gc)
@@ -612,8 +599,12 @@ namespace KerbalAlarmClock
 
         public void OnUIScaleChange()
         {
-            guiScale.x = settings.UIScaleOverride ? settings.UIScaleValue : GameSettings.UI_SCALE;
-            guiScale.y = settings.UIScaleOverride ? settings.UIScaleValue : GameSettings.UI_SCALE;
+            guiScale.x = guiScale.y = KACUIScale.Value;
+            foreach (KACAlarm tmpAlarm in alarms)
+            {
+                if (tmpAlarm.AlarmWindowID != 0 && tmpAlarm.AlarmWindowScale != KACUIScale.Value)
+                    PlaceAlarmWindow(tmpAlarm);
+            }
         }
 
         //This is what we do every frame when the object is being drawn 
@@ -627,7 +618,8 @@ namespace KerbalAlarmClock
             if (settings.WarpToEnabled)
                 DrawNodeButtons();
 
-            //Scale the icons, alarm windows and main windows with the game UI scale
+            // Scale the icons, alarm windows and main windows with the game UI scale
+            guiScale.x = guiScale.y = KACUIScale.Value;
             if (IconShowByActiveScene || WindowVisibleByActiveScene)
                 GUIUtility.ScaleAroundPivot(guiScale, Vector2.zero);
 

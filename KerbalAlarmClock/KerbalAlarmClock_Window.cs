@@ -49,11 +49,17 @@ namespace KerbalAlarmClock
                     rectToolTipPosition = new Rect(MousePosScaled.x, MousePosScaled.y + intTooltipVertOffset, 0, 0);
                     float minwidth, maxwidth;
                     KACResources.styleTooltipStyle.CalcMinMaxWidth(contTooltip, out minwidth, out maxwidth); // figure out how wide one line would be
-                    rectToolTipPosition.width = Math.Min(intTooltipMaxWidth - KACResources.styleTooltipStyle.padding.horizontal, maxwidth); //then work out the height with a max width
-                    rectToolTipPosition.height = KACResources.styleTooltipStyle.CalcHeight(contTooltip, rectToolTipPosition.width); // here's the result
+                    Single fltPadding = KACResources.styleTooltipStyle.padding.horizontal;
+                    Single fltMaxTextWidth = (intTooltipMaxWidth - fltPadding - 2) / 1.05f;
+                    Single fltTextWidth = Math.Min(maxwidth - fltPadding, fltMaxTextWidth);
+                    rectToolTipPosition.width = fltPadding + fltTextWidth * 1.05f + 2; //then work out the height with a max width
+                    if (maxwidth - fltPadding <= fltMaxTextWidth && strToolTipText.IndexOf('\n') < 0 && strToolTipText.IndexOf('\r') < 0)
+                        rectToolTipPosition.height = KACResources.styleTooltipStyle.CalcSize(contTooltip).y;
+                    else
+                        rectToolTipPosition.height = KACResources.styleTooltipStyle.CalcHeight(contTooltip, fltPadding + fltTextWidth); // here's the result
                     //Make sure its not off the right of the screen
-                    Single fScaleX = settings.UIScaleOverride ? settings.UIScaleValue : GameSettings.UI_SCALE;
-                    if (rectToolTipPosition.x + rectToolTipPosition.width > Screen.width / fScaleX) rectToolTipPosition.x = Screen.width / fScaleX - rectToolTipPosition.width;
+                    Single screenWidth = KACUIScale.ScreenSize.x;
+                    if (rectToolTipPosition.x + rectToolTipPosition.width > screenWidth) rectToolTipPosition.x = screenWidth - rectToolTipPosition.width;
                 }
                 //Draw the Tooltip
                 GUI.Label(rectToolTipPosition, contTooltip, KACResources.styleTooltipStyle);
@@ -265,16 +271,28 @@ namespace KerbalAlarmClock
         #endregion
 
         #region NO_NAME
+        private Boolean blnIconFittedToScreen = false;
+
         /// <summary>
         /// Draw the icon on the screen
         /// </summary>
         internal void DrawIcons()
         {
-            if (btnToolbarControl == null)
+            if (!blnIconFittedToScreen)
             {
-                //MonoBehaviourExtended.LogFormatted("DrawIcons,  btlToolbarControl is null");
-                return;
+                blnIconFittedToScreen = true;
+                Vector2 screenSize = KACUIScale.ScreenSize;
+                Rect iconPos = IconPosByActiveScene;
+                Single iconX = Mathf.Clamp(iconPos.x, 0, Mathf.Floor(screenSize.x - 32));
+                Single iconY = Mathf.Clamp(iconPos.y, 0, Mathf.Floor(screenSize.y - 32));
+                if (iconX != iconPos.x || iconY != iconPos.y)
+                {
+                    IconPosByActiveScene = new Rect(iconX, iconY, iconPos.width, iconPos.height);
+                    settings.Save();
+                }
             }
+            if (!KACToolbarAPI.buttonVisibility)
+                return;
             //if (!settings.UseBlizzyToolbarIfAvailable || btnToolbarKAC == null)
             if (settings.ButtonStyleToDisplay == Settings.ButtonStyleEnum.Basic)
             {
@@ -311,7 +329,7 @@ namespace KerbalAlarmClock
                     //draw the icon button
                     if (IconShowByActiveScene)
                     {
-                        if (GUI.Button(IconPosByActiveScene, new GUIContent(iconToShow, "Click to Toggle"), KACResources.styleIconStyle))
+                        if (GUI.Button(IconPosByActiveScene, new GUIContent(iconToShow, "KAC"), KACResources.styleIconStyle))
                         {
                             //switch (KACWorkerGameState.CurrentGUIScene)
                             //{
@@ -328,6 +346,11 @@ namespace KerbalAlarmClock
             }
             else
             {
+                if (btnToolbarControl == null)
+                {
+                    //MonoBehaviourExtended.LogFormatted("DrawIcons,  btlToolbarControl is null");
+                    return;
+                }
                 //Do for Blizzy's Toolbar
                 String TexturePath = "";
                 String BigTexturePath = "";
@@ -425,9 +448,9 @@ namespace KerbalAlarmClock
         private static Int32 _WindowQuickAddID = 0;
         private static Rect _WindowQuickAddRect;
         private static Windows.ConfirmAlarmDelete winConfirmAlarmDelete = new Windows.ConfirmAlarmDelete();
+        private Boolean _ShowConfirmAlarmDeleteOnLeft = false;
 
         //Window Size Constants
-        private Int32 intMainWindowWidth = 340;
         private Int32 intMainWindowMinHeight = 110;
         private Int32 intMainWindowBaseHeight = 111;
         private Int32 intMainWindowAlarmListItemHeight = 26;
@@ -435,7 +458,6 @@ namespace KerbalAlarmClock
         private Int32 intMainWindowEarthTimeHeight = 25;
         private Int32 intPaneWindowWidth = 380;
         private Int32 intSettingsPaneWindowWidth = 420;
-        private Int32 intAddPaneWindowWidth = 348;
         private const Int32 intAddWindowMinimumHeight = 215;
         private Int32 intAddWindowHeightLatch = 0;
         private Int32 intAddMessagesWindowHeightLatch = 0;
@@ -445,6 +467,9 @@ namespace KerbalAlarmClock
         private Int32 intAlarmListHeightLatch = 0;
         private Int32 intAlarmListCapHeightLatch = 0;
         private Int32 intAlarmListHeightPad = 6;
+        private static readonly KACWindowHeights mainHeights = new KACWindowHeights();
+        private static readonly KACWindowHeights settingsHeights = new KACWindowHeights();
+        private static readonly KACWindowHeights addHeights = new KACWindowHeights();
 
         private Int32 SumAlarmLineHeightExtra(List<KACAlarm> listToSum, Int32 maxItems = Int32.MaxValue)
         {
@@ -462,6 +487,12 @@ namespace KerbalAlarmClock
 
         internal void DrawWindows()
         {
+            KACWindowHeights.CheckScaleAndSkin(KACUIScale.Value, (int)settings.SelectedSkin);
+            if (blnIconPosUnsaved && !_ShowSettings)
+            {
+                settings.Save();
+                blnIconPosUnsaved = false;
+            }
             var size = GUI.skin.label.CalcSize(new GUIContent("X"));
             intMainWindowAlarmListItemHeight = Mathf.RoundToInt(size.y) + Mathf.RoundToInt((GUI.skin.label.padding.top + GUI.skin.label.padding.bottom));
             //Debug.Log("[KerbalAlarmClock] a: " + size.ToString() + ", intMainWindowAlarmListItemHeight: " + intMainWindowAlarmListItemHeight);
@@ -472,42 +503,46 @@ namespace KerbalAlarmClock
             //set initial values for rect from old ones - ignore old width
             Rect MainWindowPos = new Rect(WindowPosByActiveScene.x, WindowPosByActiveScene.y, WindowPosByActiveScene.width, WindowPosByActiveScene.height);
 
-            //Min or normal window
-            if (WindowMinimizedByActiveScene)
+            mainHeights.Enter(MainHeightKey(), ref intMainWindowHeightLatch);
+            if (intMainWindowHeightLatch == 0)
             {
-                MainWindowPos.height = intMainWindowMinHeight + 1;
-            }
-            else
-            {
-                MainWindowPos.height = intMainWindowBaseHeight;
-                //Work out the number of alarms and therefore the height of the window
-                if (alarmsDisplayed.Count > 1)
+                //Min or normal window
+                if (WindowMinimizedByActiveScene)
                 {
-                    //if (alarms.Count<2)
-                    //    MainWindowPos.height = intMainWindowBaseHeight;
-                    //else 
-                    if (alarmsDisplayed.Count < settings.AlarmListMaxAlarmsInt)
-                    {
-                        MainWindowPos.height = intMainWindowBaseHeight + ((alarmsDisplayed.Count - 1) * intMainWindowAlarmListItemHeight) + SumAlarmLineHeightExtra(alarmsDisplayed);
-                        //Debug.Log("[KerbalAlarmClock] a: " + size.ToString() + ", intMainWindowAlarmListItemHeight: " + intMainWindowAlarmListItemHeight +
-                        //    ", MainWindowPos.height: " + MainWindowPos.height);
-                    }
-                    else
-                    {
-                        //this is scrolling
-                        MainWindowPos.height = (intMainWindowBaseHeight - 0) + ((settings.AlarmListMaxAlarmsInt - 1) * intMainWindowAlarmListItemHeight) +
-                            SumAlarmLineHeightExtra(alarmsDisplayed, settings.AlarmListMaxAlarmsInt) + intMainWindowAlarmListScrollPad;
-                    }
+                    MainWindowPos.height = intMainWindowMinHeight + 1;
                 }
-                else MainWindowPos.height = intMainWindowBaseHeight;
+                else
+                {
+                    MainWindowPos.height = intMainWindowBaseHeight;
+                    //Work out the number of alarms and therefore the height of the window
+                    if (alarmsDisplayed.Count > 1)
+                    {
+                        //if (alarms.Count<2)
+                        //    MainWindowPos.height = intMainWindowBaseHeight;
+                        //else 
+                        if (alarmsDisplayed.Count < settings.AlarmListMaxAlarmsInt)
+                        {
+                            MainWindowPos.height = intMainWindowBaseHeight + ((alarmsDisplayed.Count - 1) * intMainWindowAlarmListItemHeight) + SumAlarmLineHeightExtra(alarmsDisplayed);
+                            //Debug.Log("[KerbalAlarmClock] a: " + size.ToString() + ", intMainWindowAlarmListItemHeight: " + intMainWindowAlarmListItemHeight +
+                            //    ", MainWindowPos.height: " + MainWindowPos.height);
+                        }
+                        else
+                        {
+                            //this is scrolling
+                            MainWindowPos.height = (intMainWindowBaseHeight - 0) + ((settings.AlarmListMaxAlarmsInt - 1) * intMainWindowAlarmListItemHeight) +
+                                SumAlarmLineHeightExtra(alarmsDisplayed, settings.AlarmListMaxAlarmsInt) + intMainWindowAlarmListScrollPad;
+                        }
+                    }
+                    else MainWindowPos.height = intMainWindowBaseHeight;
+                }
+                if (KerbalAlarmClock.settings.SelectedSkin != Settings.DisplaySkin.Default)
+                    MainWindowPos.height -= 8;
+                if (settings.ShowEarthTime)
+                    MainWindowPos.height += intMainWindowEarthTimeHeight;
             }
-            if (KerbalAlarmClock.settings.SelectedSkin != Settings.DisplaySkin.Default)
-                MainWindowPos.height -= 8;
-            if (settings.ShowEarthTime)
-                MainWindowPos.height += intMainWindowEarthTimeHeight;
-            //Dynamic height: latch wins (content+5.5, scale-proof); model = first-frame default
+            //Dynamic height: latch wins (measured content, scale-proof); model = first-frame default
             MainWindowPos.height = intMainWindowHeightLatch > 0 ? intMainWindowHeightLatch : MainWindowPos.height;
-            MainWindowPos = MainWindowPos.ClampToScreen(new RectOffset(0, 0, -25, 0), settings.UIScaleOverride ? settings.UIScaleValue : GameSettings.UI_SCALE);
+            MainWindowPos = MainWindowPos.ClampToScreen(new RectOffset(0, 0, -25, 0), KACUIScale.Value);
 
             //Now show the window
             WindowPosByActiveScene = ClickThruBlocker.GUILayoutWindow(_WindowMainID, MainWindowPos, FillWindow, Localizer.Format("#LOC_KAC_28") + " " + settings.Version, KACResources.styleWindow);
@@ -518,8 +553,7 @@ namespace KerbalAlarmClock
                 //if(settings.WindowChildPosBelow)
                 //    winConfirmAlarmDelete.windowRect = new Rect(MainWindowPos.x,MainWindowPos.y + MainWindowPos.height,MainWindowPos.width,140);
 
-                bool showDelOnLeft = WindowPosByActiveScene.x + WindowPosByActiveScene.width > Screen.width - 300;
-                winConfirmAlarmDelete.windowRect = GetChildWindowRect(WindowPosByActiveScene, WindowPosByActiveScene.y, 300, 140, ref showDelOnLeft, settings.WindowChildPosBelow);
+                winConfirmAlarmDelete.windowRect = GetChildWindowRect(WindowPosByActiveScene, 300, settings.SelectedSkin == Settings.DisplaySkin.Default ? 135 : 121, ref _ShowConfirmAlarmDeleteOnLeft, settings.WindowChildPosBelow);
                 ClickThruBlocker.GUILayoutWindow(winConfirmAlarmDelete.windowID, winConfirmAlarmDelete.windowRect, winConfirmAlarmDelete.FillWindow, Localizer.Format("#LOC_KAC_29"), KACResources.styleWindow);
             }
             //Do we have anything to show in the right pane
@@ -527,9 +561,14 @@ namespace KerbalAlarmClock
                 intAddWindowHeightLatch = 0;
             if (!_ShowAddMessages)
                 intAddMessagesWindowHeightLatch = 0;
+            if (!_ShowEditPane)
+                intAlarmEditHeight = 0;
             if (_ShowSettings)
             {
-                _WindowSettingsRect = ClickThruBlocker.GUILayoutWindow(_WindowSettingsID, GetChildWindowRect(WindowPosByActiveScene, WindowPosByActiveScene.y, intSettingsPaneWindowWidth,
+                settingsHeights.Enter(SettingsHeightKey(), ref intSettingsHeightLatch);
+                if (intSettingsHeightLatch == 0)
+                    intSettingsHeight = SettingsHeightModel();
+                _WindowSettingsRect = ClickThruBlocker.GUILayoutWindow(_WindowSettingsID, GetChildWindowRect(WindowPosByActiveScene, intSettingsPaneWindowWidth,
                     intSettingsHeightLatch > 0 ? intSettingsHeightLatch : intSettingsHeight, ref _ShowShowSettingsOnLeft, settings.WindowChildPosBelow), FillSettingsWindow, Localizer.Format("#LOC_KAC_30"), KACResources.styleWindow);
             }
             else if (_ShowAddPane)
@@ -538,50 +577,41 @@ namespace KerbalAlarmClock
                     intAddFutureManeuverNodeIndex = FindFutureManeuverNodeIndex();
                 if (AddType == KACAlarm.AlarmTypeEnum.AscendingNode || AddType == KACAlarm.AlarmTypeEnum.DescendingNode || AddType == KACAlarm.AlarmTypeEnum.LaunchRendevous)
                     blnAddNodesTargetCompatible = CheckAddNodesTargetCompatibility();
+                addHeights.Enter(AddHeightKey(), ref intAddWindowHeightLatch);
                 AddWindowHeight = Math.Max(intAddWindowMinimumHeight, intAddWindowHeightLatch);
-                //Clamp the height here so that the scroll bar will show if needed
-                if (AddType == KACAlarm.AlarmTypeEnum.Transfer || AddType == KACAlarm.AlarmTypeEnum.TransferModelled)
-                    AddWindowHeight = Mathf.Clamp(AddWindowHeight, 0, Screen.height);
 
-                _WindowAddRect = ClickThruBlocker.GUILayoutWindow(_WindowAddID, GetChildWindowRect(WindowPosByActiveScene, WindowPosByActiveScene.y, intAddPaneWindowWidth,
+                _WindowAddRect = ClickThruBlocker.GUILayoutWindow(_WindowAddID, GetChildWindowRect(WindowPosByActiveScene, Settings.MinimumWindowWidth,
                     AddWindowHeight, ref _ShowAddPaneOnLeft, settings.WindowChildPosBelow), FillAddWindow, Localizer.Format("#LOC_KAC_31"), KACResources.styleWindow);
 
                 if (_ShowAddMessages)
-                {
-                    Int32 messagesWindowHeight = Math.Max(Mathf.CeilToInt(_WindowAddRect.height), intAddMessagesWindowHeightLatch);
-                    _WindowAddMessagesRect = ClickThruBlocker.GUILayoutWindow(_WindowAddMessagesID, new Rect(_WindowAddRect.x + _WindowAddRect.width,
-                        _WindowAddRect.y, 200, messagesWindowHeight), FillAddMessagesWindow, "", KACResources.styleWindow);
-                }
+                    _WindowAddMessagesRect = ClickThruBlocker.GUILayoutWindow(_WindowAddMessagesID, GetAddMessagesWindowRect(_WindowAddRect), FillAddMessagesWindow, "", KACResources.styleWindow);
             }
             else if (_ShowEarthAlarm)
             {
+                addHeights.Enter(EarthHeightKey(), ref intAddWindowHeightLatch);
                 Int32 earthWindowHeight = Math.Max(intAddWindowMinimumHeight, intAddWindowHeightLatch);
-                float _WindowEarthTop = WindowPosByActiveScene.y + WindowPosByActiveScene.height - earthWindowHeight;
-                if (earthWindowHeight > MainWindowPos.height)
-                    _WindowEarthTop = WindowPosByActiveScene.y;
-                _WindowEarthAlarmRect = ClickThruBlocker.GUILayoutWindow(_WindowEarthAlarmID, GetChildWindowRect(WindowPosByActiveScene, _WindowEarthTop, intAddPaneWindowWidth,
-                    earthWindowHeight, ref _ShowEarthAlarmOnLeft, settings.WindowChildPosBelow), FillEarthAlarmWindow, Localizer.Format("#LOC_KAC_32"), KACResources.styleWindow);
+                _WindowEarthAlarmRect = ClickThruBlocker.GUILayoutWindow(_WindowEarthAlarmID, GetChildWindowRect(WindowPosByActiveScene, Settings.MinimumWindowWidth,
+                    earthWindowHeight, ref _ShowEarthAlarmOnLeft, settings.WindowChildPosBelow, true), FillEarthAlarmWindow, Localizer.Format("#LOC_KAC_32"), KACResources.styleWindow);
                 if (_ShowAddMessages)
-                {
-                    Int32 messagesWindowHeight = Math.Max(Mathf.CeilToInt(_WindowEarthAlarmRect.height), intAddMessagesWindowHeightLatch);
-                    _WindowAddMessagesRect = ClickThruBlocker.GUILayoutWindow(_WindowAddMessagesID, new Rect(_WindowEarthAlarmRect.x + _WindowEarthAlarmRect.width,
-                        _WindowEarthAlarmRect.y, 200, messagesWindowHeight), FillAddMessagesWindow, "", KACResources.styleWindow);
-                }
+                    _WindowAddMessagesRect = ClickThruBlocker.GUILayoutWindow(_WindowAddMessagesID, GetAddMessagesWindowRect(_WindowEarthAlarmRect), FillAddMessagesWindow, "", KACResources.styleWindow);
             }
             else if (_ShowEditPane)
             {
-                _WindowEditRect = ClickThruBlocker.GUILayoutWindow(_WindowEditID, GetChildWindowRect(WindowPosByActiveScene, WindowPosByActiveScene.y, intPaneWindowWidth,
+                if (intAlarmEditHeight == 0)
+                    intAlarmEditHeight = settings.SelectedSkin == Settings.DisplaySkin.Default ? (alarmEdit.Remaining.UT > 0 ? 227 : 164) : (alarmEdit.Remaining.UT > 0 ? 217 : 142);
+                _WindowEditRect = ClickThruBlocker.GUILayoutWindow(_WindowEditID, GetChildWindowRect(WindowPosByActiveScene, intPaneWindowWidth,
                     intAlarmEditHeight, ref _ShowEditPaneOnLeft, settings.WindowChildPosBelow), FillEditWindow, Localizer.Format("#LOC_KAC_33"), KACResources.styleWindow);
             }
             else if (_ShowQuickAdd)
             {
-                _WindowQuickAddRect = ClickThruBlocker.GUILayoutWindow(_WindowQuickAddID, GetChildWindowRect(WindowPosByActiveScene, WindowPosByActiveScene.y, 300,
+                _WindowQuickAddRect = ClickThruBlocker.GUILayoutWindow(_WindowQuickAddID, GetChildWindowRect(WindowPosByActiveScene, 300,
                     QuickWindowHeight, ref _ShowQuickAddOnLeft, settings.WindowChildPosBelow), FillQuickWindow, Localizer.Format("#LOC_KAC_34"), KACResources.styleWindow);
             }
 
             if (_ShowBackupFailedMessage)
             {
                 _WindowBackupFailedRect = ClickThruBlocker.GUILayoutWindow(_WindowBackupFailedID, _WindowBackupFailedRect, FillBackupFailedWindow, Localizer.Format("#LOC_KAC_35"), KACResources.styleWindow);
+                _WindowBackupFailedRect = _WindowBackupFailedRect.ClampToScreen(new RectOffset(0, 0, 0, 0), KACUIScale.Value);
                 if (DateTime.Now.Subtract(_ShowBackupFailedMessageAt).TotalSeconds > _ShowBackupFailedMessageForSecs)
                     ResetBackupFailedWindow();
             }
@@ -596,15 +626,18 @@ namespace KerbalAlarmClock
         /// <summary>
         /// Places the window on the left or right of the parent depending on the parents screen position
         /// </summary>
-        /// <param name="leftParent">x of parent</param>
-        /// <param name="widthParent">width of parent</param>
-        /// <param name="top">y of both</param>
+        /// <param name="rectParent">parent rect returned this frame</param>
         /// <param name="width">width of child</param>
         /// <param name="height">height of child</param>
         /// <param name="ShowingOnLeft">Is it currently on the left?</param>
+        /// <param name="alignBottom">beside the parent: bottom edges level, unless the child is taller than the parent</param>
         /// <returns></returns>
-        internal static Rect GetChildWindowRect(Rect rectParent, Single top, Single width, Single height, ref Boolean ShowingOnLeft, Boolean ShowBelow)
+        internal static Rect GetChildWindowRect(Rect rectParent, Single width, Single height, ref Boolean ShowingOnLeft, Boolean ShowBelow, bool alignBottom = false)
         {
+            float top = rectParent.y;
+            if (alignBottom && height <= rectParent.height)
+                top = rectParent.y + rectParent.height - height;
+
             //Default Rect
             Rect rectReturn = new Rect(rectParent.x + rectParent.width, top, width, height);
 
@@ -612,7 +645,9 @@ namespace KerbalAlarmClock
             {
 
                 //Is it on the right and going out of screen
-                if (!ShowingOnLeft && ((rectParent.x + rectParent.width + width) > Screen.width))
+                //Go left only when it fits there; with no room on either side the window stays on the right
+                //instead of switching sides on every GUI event
+                if (!ShowingOnLeft && ((rectParent.x + rectParent.width + width) > KACUIScale.ScreenSize.x) && ((rectParent.x - width) >= 0))
                 {
                     //toggle side
                     ShowingOnLeft = true;
@@ -632,6 +667,12 @@ namespace KerbalAlarmClock
                 rectReturn = new Rect(rectParent.x, rectParent.y + rectParent.height, Math.Max(rectParent.width, width), height);
             }
             return rectReturn;
+        }
+
+        private Rect GetAddMessagesWindowRect(Rect owner)
+        {
+            int messagesWindowHeight = Math.Max(Mathf.CeilToInt(owner.height), intAddMessagesWindowHeightLatch);
+            return new Rect(owner.x + owner.width, owner.y, 200, messagesWindowHeight);
         }
 
         Boolean blnFilterToVessel = false;
@@ -897,7 +938,10 @@ namespace KerbalAlarmClock
             //Dynamic height: latch measured content bottom (y = content bottom)
             Rect rectMainWindowContentEnd = GUILayoutUtility.GetRect(0, 1);
             if (Event.current.type == EventType.Repaint)
-                intMainWindowHeightLatch = (Int32)(rectMainWindowContentEnd.y + 5.5f);
+            {
+                intMainWindowHeightLatch = KACWindowHeights.Measure(rectMainWindowContentEnd);
+                mainHeights.Store(intMainWindowHeightLatch);
+            }
             GUILayout.EndVertical();
             SetTooltipText();
             windowMainMouseEvents();
@@ -909,35 +953,36 @@ namespace KerbalAlarmClock
         Boolean resizingWidth = false, resizingHeight = false, resizingBoth = false;
         Boolean cursorWidth = false;
         //Boolean cursorHeight = false, cursorBoth = false; //Commented because usage removed
-        internal Rect dragHandleWidth, dragHandleHeight;
-        //internal Rect dragHandleBoth;
+        internal Rect dragHandleWidth;
+        //internal Rect dragHandleBoth, dragHandleHeight;
         internal Vector2 mousePosition;
 
         private void windowMainMouseEvents()
         {
             //set the drag areas
             dragHandleWidth = new Rect(WindowPosByActiveScene.x + WindowPosByActiveScene.width - 6, WindowPosByActiveScene.y, 8, WindowPosByActiveScene.height);
-            dragHandleHeight = new Rect(WindowPosByActiveScene.x, WindowPosByActiveScene.y - 6, WindowPosByActiveScene.width, 8);
+            //dragHandleHeight = new Rect(WindowPosByActiveScene.x, WindowPosByActiveScene.y - 6, WindowPosByActiveScene.width, 8);
             //dragHandleBoth = new Rect(WindowPosByActiveScene.x + WindowPosByActiveScene.width - 6, WindowPosByActiveScene.y - 6, 8, 8);
 
             mousePosition = MousePosScaled;
 
             if (resizingBoth)
             {
-                //if we are dragging then set the width
-                //WindowPosByActiveScene = new Rect(WindowPosByActiveScene) { 
-                //    width = (mousePosition.x - WindowPosByActiveScene.x).Clamp(intMainWindowWidth, 1000) ,
-                //    height = (mousePosition.y - WindowPosByActiveScene.y).Clamp(100, 1000) 
+                //if we are dragging then set the width and height
+                //WindowPosByActiveScene = new Rect(WindowPosByActiveScene)
+                //{
+                //    width = (mousePosition.x - WindowPosByActiveScene.x).Clamp(Settings.MinimumWindowWidth, Settings.MaximumWindowWidth),
+                //    height = (mousePosition.y - WindowPosByActiveScene.y).Clamp(100, 1000)
                 //};
             }
             else if (resizingWidth)
             {
                 //if we are dragging then set the width
-                WindowPosByActiveScene = new Rect(WindowPosByActiveScene) { width = (mousePosition.x - WindowPosByActiveScene.x).Clamp(intMainWindowWidth, 1000) };
+                WindowPosByActiveScene = new Rect(WindowPosByActiveScene) { width = (mousePosition.x - WindowPosByActiveScene.x).Clamp(Settings.MinimumWindowWidth, Settings.MaximumWindowWidth) };
             }
             else if (resizingHeight)
             {
-                //if we are dragging then set the width
+                //if we are dragging then set the height
                 //WindowPosByActiveScene = new Rect(WindowPosByActiveScene) { height = (mousePosition.y - WindowPosByActiveScene.y).Clamp(100, 1000) };
             }
             else
@@ -985,7 +1030,7 @@ namespace KerbalAlarmClock
             //else
             //{
             //    //if we are dragging then set the width
-            //    WindowPosByActiveScene = new Rect(WindowPosByActiveScene) { width = (mousePosition.x - WindowPosByActiveScene.x).Clamp(intMainWindowWidth, 1000) };
+            //    WindowPosByActiveScene = new Rect(WindowPosByActiveScene) { width = (mousePosition.x - WindowPosByActiveScene.x).Clamp(Settings.MinimumWindowWidth, Settings.MaximumWindowWidth) };
             //}
         }
 
@@ -1070,13 +1115,11 @@ namespace KerbalAlarmClock
         //Display Full alarm list 
         //internal static Rect rectScrollview;
         internal Vector2 scrollPosition = Vector2.zero;
-        private void WindowLayout_AlarmList(Boolean blnMinimizedList)
-        {
-            if (blnMinimizedList)
-                scrollPosition = Vector2.zero;
 
+        private int AlarmListViewHeight(Boolean blnMinimizedList, out Boolean blnScrollCapped)
+        {
             //Dynamic list height: exact for all alarms, capped at AlarmListMaxAlarms rows then scrollbar
-            Boolean blnScrollCapped = !blnMinimizedList && alarmsDisplayed != null && alarmsDisplayed.Count > settings.AlarmListMaxAlarmsInt && intAlarmListCapHeightLatch > 0;
+            blnScrollCapped = !blnMinimizedList && alarmsDisplayed != null && alarmsDisplayed.Count > settings.AlarmListMaxAlarmsInt && intAlarmListCapHeightLatch > 0;
             int intListHeight = intAlarmListHeightLatch;
             if (blnScrollCapped)
                 intListHeight = intAlarmListCapHeightLatch;
@@ -1084,6 +1127,27 @@ namespace KerbalAlarmClock
                 intListHeight += intAlarmListHeightPad;
             if (intListHeight < intMainWindowAlarmListItemHeight)
                 intListHeight = intMainWindowAlarmListItemHeight;
+            return intListHeight;
+        }
+
+        // Everything the main window height depends on: the list area, the header items and the Earth time row
+        private int MainHeightKey()
+        {
+            bool scrollCapped;
+            int header = (TimeWarp.fetch != null ? 1 : 0) | (blnShowFilterToVessel ? 2 : 0)
+                | (settings.AlarmAddContractAutoOffered != Settings.AutoContractBehaviorEnum.None || settings.AlarmAddContractAutoActive != Settings.AutoContractBehaviorEnum.None ? 4 : 0)
+                | (settings.AlarmNodeRecalc ? 8 : 0) | (settings.AlarmXferRecalc ? 16 : 0)
+                | (settings.AlarmAddSOIAuto || settings.AlarmSOIRecalc ? 32 : 0) | (settings.AlarmAddManAuto ? 64 : 0);
+            return (settings.ShowEarthTime ? 1 : 0) | (header << 1) | (AlarmListViewHeight(WindowMinimizedByActiveScene, out scrollCapped) << 8);
+        }
+
+        private void WindowLayout_AlarmList(Boolean blnMinimizedList)
+        {
+            if (blnMinimizedList)
+                scrollPosition = Vector2.zero;
+
+            Boolean blnScrollCapped;
+            int intListHeight = AlarmListViewHeight(blnMinimizedList, out blnScrollCapped);
             scrollPosition = GUILayout.BeginScrollView(scrollPosition, false, blnScrollCapped, KACResources.styleScrollH,
                 blnScrollCapped ? KACResources.styleScrollV : KACResources.styleScrollVThin, KACResources.styleScrollViewBox, GUILayout.Height(intListHeight));
 
@@ -1408,35 +1472,35 @@ namespace KerbalAlarmClock
         }
         #endregion
 
-        private void WindowLayout_CommonFields(ref String strName, ref String strMessage, ref AlarmActions Actions, ref Double Margin, KACAlarm.AlarmTypeEnum TypeOfAlarm, Int32 WindowHeight)
+        private void WindowLayout_CommonFields(ref String strName, ref String strMessage, ref AlarmActions Actions, ref Double Margin, KACAlarm.AlarmTypeEnum TypeOfAlarm)
         {
             KACTimeStringArray tmpTime = new KACTimeStringArray(Margin, KACTimeStringArray.TimeEntryPrecisionEnum.Hours);
-            WindowLayout_CommonFields(ref strName, ref strMessage, ref Actions, ref tmpTime, TypeOfAlarm, WindowHeight);
+            WindowLayout_CommonFields(ref strName, ref strMessage, ref Actions, ref tmpTime, TypeOfAlarm);
             Margin = tmpTime.UT;
         }
 
         /// <summary>
         /// Layout of Common Parts of every alarm
         /// </summary>
-        private void WindowLayout_CommonFields(ref String strName, ref String strMessage, ref AlarmActions Actions, ref KACTimeStringArray Margin, KACAlarm.AlarmTypeEnum TypeOfAlarm, Int32 WindowHeight)
+        private void WindowLayout_CommonFields(ref String strName, ref String strMessage, ref AlarmActions Actions, ref KACTimeStringArray Margin, KACAlarm.AlarmTypeEnum TypeOfAlarm)
         {
             //Two Columns
             GUILayout.Label(Localizer.Format("#LOC_KAC_74"), KACResources.styleAddSectionHeadingNoWrap);
-            GUILayout.BeginVertical(KACResources.styleAddFieldAreas, GUILayout.Height(WindowHeight));
+            GUILayout.BeginVertical(KACResources.styleAddFieldAreas);
             GUILayout.BeginHorizontal();
             GUILayout.BeginVertical(GUILayout.Width(90));
             GUILayout.Label(Localizer.Format("#LOC_KAC_75"), KACResources.styleAddHeadingNoWrap);
             GUILayout.Label(Localizer.Format("#LOC_KAC_76"), KACResources.styleAddHeadingNoWrap);
             GUILayout.EndVertical();
             GUILayout.BeginVertical(GUILayout.Width(260), GUILayout.MaxWidth(260));
-            strName = TruncateInput(GUILayout.TextField(strName, KACResources.styleAddField).Replace("|", ""), 120);
+            strName = LimitOnEdit(strName, SanitizeOnEdit(strName, GUILayout.TextField(strName, KACResources.styleAddField, GUILayout.MinWidth(0))), 120);
             GUIStyle styleAddWrap = KACResources.styleAddFieldWrap;
-            strMessage = TruncateInput(GUILayout.TextArea(strMessage, styleAddWrap).Replace("|", ""), 150);
+            strMessage = SanitizeOnEdit(strMessage, GUILayout.TextArea(strMessage, styleAddWrap));
             GUILayout.EndVertical();
             GUILayout.EndHorizontal();
 
             //Full width one under the two columns for the kill time warp
-            DrawAlarmActionChoice4(ref Actions, "On Alarm:", 90);
+            DrawAlarmActionChoice4(ref Actions, "Action:", 50);
 
             if (TypeOfAlarm != KACAlarm.AlarmTypeEnum.Raw && TypeOfAlarm != KACAlarm.AlarmTypeEnum.EarthTime && TypeOfAlarm != KACAlarm.AlarmTypeEnum.Crew && TypeOfAlarm != KACAlarm.AlarmTypeEnum.ScienceLab)
                 DrawTimeEntry(ref Margin, KACTimeStringArray.TimeEntryPrecisionEnum.Hours, Localizer.Format("#LOC_KAC_77"), 90);
@@ -1479,7 +1543,7 @@ namespace KerbalAlarmClock
             if (KACWorkerGameState.CurrentGUIScene == GameScenes.TRACKSTATION)
             {
                 GUILayout.BeginHorizontal();
-                GUILayout.Label(Localizer.Format("#LOC_KAC_80"), KACResources.styleAddHeading);
+                GUILayout.Label(Localizer.Format("#LOC_KAC_80"), KACResources.styleAddHeadingNoWrap);
                 String strVesselName = Localizer.Format("#LOC_KAC_81");
                 if (KACWorkerGameState.CurrentVessel != null)
                     strVesselName = KACWorkerGameState.CurrentVessel.vesselName;
@@ -1489,7 +1553,7 @@ namespace KerbalAlarmClock
 
             GUILayout.BeginHorizontal();
             GUILayout.Label(Localizer.Format("#LOC_KAC_82"), KACResources.styleAddHeadingNoWrap, GUILayout.Width(41));
-            strName = TruncateInput(GUILayout.TextField(strName, KACResources.styleAddField, GUILayout.MinWidth(0)).Replace("|", ""), 120);
+            strName = LimitOnEdit(strName, SanitizeOnEdit(strName, GUILayout.TextField(strName, KACResources.styleAddField, GUILayout.MinWidth(0))), 120);
 
             GUIContent guiBtnMessages = new GUIContent(KACResources.btnChevRight, Localizer.Format("#LOC_KAC_83"));
             if (_ShowAddMessages)
@@ -1606,9 +1670,21 @@ namespace KerbalAlarmClock
             return strFiltered;
         }
 
-        internal static String TruncateInput(String strInput, Int32 intMaxLength)
+        internal static string LimitOnEdit(string oldText, string newText, int maxLength)
         {
-            return strInput.Length > intMaxLength ? strInput.Substring(0, intMaxLength) : strInput;
+            if (newText == null)
+                return oldText;
+            int oldLength = oldText == null ? 0 : oldText.Length;
+            if (newText.Length > maxLength && newText.Length > oldLength)
+                return oldText ?? "";
+            return newText;
+        }
+
+        internal static string SanitizeOnEdit(string oldText, string newText)
+        {
+            if (newText == null || newText == oldText)
+                return newText;
+            return newText.Replace("|", "").Replace('{', '[').Replace('}', ']');
         }
 
         internal static Boolean DrawTextField(ref String Value, String RegexValidator, Boolean RegexFailOnMatch, String LabelText = "", Int32 FieldWidth = 0, Int32 LabelWidth = 0, Boolean Locked = false, GUIStyle CaptionStyle = null)
@@ -2075,5 +2151,109 @@ namespace KerbalAlarmClock
             return !(InitialChoice == Selected);
         }
         #endregion
+    }
+
+    /// <summary>
+    /// The one source of the KAC UI scale. The GUI matrix, window placement against the screen edges and the mouse
+    /// position all read it, so they always agree within a frame.
+    /// </summary>
+    internal static class KACUIScale
+    {
+        // Guards against 0 or junk in settings.cfg (invisible UI, division by zero); the stored setting is not changed
+        internal const float MinScale = 0.5f;
+        internal const float MaxScale = 3f;
+
+        /// <summary>UI scale: the override from settings or the game's UI_SCALE, limited to MinScale..MaxScale</summary>
+        internal static float Value
+        {
+            get
+            {
+                float scale = KerbalAlarmClock.settings != null && KerbalAlarmClock.settings.UIScaleOverride
+                    ? KerbalAlarmClock.settings.UIScaleValue : GameSettings.UI_SCALE;
+                if (float.IsNaN(scale))
+                    return 1f;
+                return Mathf.Clamp(scale, MinScale, MaxScale);
+            }
+        }
+
+        /// <summary>Screen size in the logical units the windows are laid out in</summary>
+        internal static Vector2 ScreenSize
+        {
+            get
+            {
+                float scale = Value;
+                return new Vector2(Screen.width / scale, Screen.height / scale);
+            }
+        }
+
+        /// <summary>Mouse position in logical units, from the top left like GUI coordinates</summary>
+        internal static Vector2 MousePosition
+        {
+            get
+            {
+                float scale = Value;
+                Vector2 mousePos = Input.mousePosition;
+                return new Vector2(mousePos.x / scale, (Screen.height - mousePos.y) / scale);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Window heights measured per content state. Static, so a state seen once opens at its height in any scene;
+    /// dropped when the UI scale or the skin changes, as text heights depend on both
+    /// </summary>
+    internal class KACWindowHeights
+    {
+        // A state that is not cached: only the latch is used
+        internal const int NoKey = -1;
+
+        private static readonly List<KACWindowHeights> all = new List<KACWindowHeights>();
+        private static float measuredScale = -1f;
+        private static int measuredSkin = -1;
+        private readonly Dictionary<int, int> heights = new Dictionary<int, int>();
+        private int currentKey = NoKey;
+
+        internal KACWindowHeights()
+        {
+            all.Add(this);
+        }
+
+        /// <summary>Window height from a GUILayoutUtility.GetRect(0, 1) marker placed last in the window's unstyled outer group</summary>
+        internal static int Measure(Rect marker)
+        {
+            return Mathf.CeilToInt(marker.y + 1 + KACResources.styleWindow.padding.bottom);
+        }
+
+        internal static int MeasureLast(Rect lastRect, GUIStyle lastStyle)
+        {
+            return Mathf.CeilToInt(lastRect.yMax + Math.Max(KACResources.styleWindow.padding.bottom, lastStyle.margin.bottom));
+        }
+
+        /// <summary>Before the window is drawn: a state seen before starts at its measured height, an unseen one keeps the latch</summary>
+        internal void Enter(int key, ref int latch)
+        {
+            int height;
+            if (key != NoKey && (key != currentKey || latch == 0) && heights.TryGetValue(key, out height))
+                latch = height;
+            currentKey = key;
+        }
+
+        /// <summary>After the window measured itself on Repaint</summary>
+        internal void Store(int height)
+        {
+            if (currentKey != NoKey)
+                heights[currentKey] = height;
+        }
+
+        /// <summary>Once per GUI pass: heights measured at another UI scale or skin are dropped</summary>
+        internal static void CheckScaleAndSkin(float scale, int skin)
+        {
+            if (scale == measuredScale && skin == measuredSkin)
+                return;
+            for (int i = 0; i < all.Count; i++)
+                all[i].heights.Clear();
+            measuredScale = scale;
+            measuredSkin = skin;
+        }
     }
 }

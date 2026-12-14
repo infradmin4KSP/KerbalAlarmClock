@@ -734,9 +734,11 @@ namespace KerbalAlarmClock
         internal static GUIStyle styleContentEarth;
         internal static GUIStyle styleContentEarthNoWrap;
         internal static GUIStyle styleButton;
+        internal static GUIStyle styleSettingsTabButton;
         internal static GUIStyle styleLabel;
         internal static GUIStyle styleAddMessageStretch;
         internal static GUIStyle styleLabelNoWrap;
+        internal static GUIStyle styleLabelNoWrapClip;
         internal static GUIStyle styleFieldCaptionNoWrap;
         internal static GUIStyle styleLabelStretch;
         internal static GUIStyle styleLabelWarning;
@@ -750,6 +752,7 @@ namespace KerbalAlarmClock
         internal static GUIStyle styleButtonListAlarmActions34;
         internal static GUIStyle styleButtonListBlank;
         internal static GUIStyle styleSmallButton, styleQAButton, styleQAListButton, styleHeader22Button, styleRedCrossButton;
+        internal static GUIStyle styleAngleButton;
         internal static GUIStyle styleFlagIcon;
 
         //List Styles
@@ -780,6 +783,7 @@ namespace KerbalAlarmClock
         internal static GUIStyle styleAddXferName;
         internal static GUIStyle styleAddXferNameUpper;
         internal static GUIStyle styleAddXferNameNoWrap;
+        internal static GUIStyle styleAddXferNameNoWrapClip;
         internal static GUIStyle styleAddXferAddAllButton;
         internal static GUIStyle styleGroupTopAligned;
         internal static GUIStyle styleAddXferButton;
@@ -795,6 +799,7 @@ namespace KerbalAlarmClock
         internal static GUIStyle styleWarpTooltip;
         internal static GUIStyle styleAlarmMessageTime;
         internal static GUIStyle styleAlarmMessageTimeNoWrap;
+        internal static GUIStyle styleAlarmMessageTimeNoWrapClip;
         internal static GUIStyle styleAlarmMessageAction;
         internal static GUIStyle styleAlarmMessageActionPause;
         internal static GUIStyle styleVersionHighlight;
@@ -888,6 +893,14 @@ namespace KerbalAlarmClock
             styleButton.hover.textColor = Color.yellow;
             styleButton.fontSize = intFontSizeDefault;
 
+            styleSettingsTabButton = styleButton;
+            if (KerbalAlarmClock.settings.SelectedSkin == Settings.DisplaySkin.Unity)
+            {
+                styleSettingsTabButton = new GUIStyle(styleButton);
+                styleSettingsTabButton.padding.left = 4;
+                styleSettingsTabButton.padding.right = 4;
+            }
+
             styleRedCrossButton = new GUIStyle(DefKSPSkin.button);
             styleRedCrossButton.padding = new RectOffset(5, 5, 5, 5);
             styleRedCrossButton.border = new RectOffset(2, 2, 2, 2);
@@ -899,6 +912,8 @@ namespace KerbalAlarmClock
 
             styleLabelNoWrap = new GUIStyle(CurrentSkin.label);
             styleLabelNoWrap.wordWrap = false;
+            styleLabelNoWrapClip = new GUIStyle(styleLabelNoWrap);
+            styleLabelNoWrapClip.clipping = TextClipping.Clip;
             styleFieldCaptionNoWrap = new GUIStyle(styleLabel);
             styleFieldCaptionNoWrap.wordWrap = false;
             styleLabelStretch = new GUIStyle(CurrentSkin.label);
@@ -957,6 +972,9 @@ namespace KerbalAlarmClock
             styleSmallButton.fontStyle = FontStyle.Normal;
             styleSmallButton.padding = KACUtils.SetRectOffset(styleSmallButton.padding, 0);
             styleSmallButton.onNormal.background = styleSmallButton.active.background;
+
+            styleAngleButton = new GUIStyle(styleSmallButton);
+            styleAngleButton.fixedWidth = 0;
 
             styleQAButton = new GUIStyle(styleSmallButton);
             if (KerbalAlarmClock.settings.SelectedSkin == Settings.DisplaySkin.Default)
@@ -1109,8 +1127,15 @@ namespace KerbalAlarmClock
 
             styleAddXferNameNoWrap = new GUIStyle(styleAddXferName);
             styleAddXferNameNoWrap.wordWrap = false;
-            styleAddXferAddAllButton = new GUIStyle(styleAddXferOriginButton);
-            styleAddXferAddAllButton.fixedWidth = 140;
+
+            styleAddXferNameNoWrapClip = styleAddXferNameNoWrap;
+            if (KerbalAlarmClock.settings.SelectedSkin == Settings.DisplaySkin.Default)
+            {
+                styleAddXferNameNoWrapClip = new GUIStyle(styleAddXferNameNoWrap);
+                styleAddXferNameNoWrapClip.clipping = TextClipping.Clip;
+                styleAddXferNameNoWrapClip.padding.top = 0;
+                styleAddXferNameNoWrapClip.padding.bottom = 0;
+            }
 
             styleGroupTopAligned = new GUIStyle();
             styleGroupTopAligned.alignment = TextAnchor.UpperLeft;
@@ -1126,6 +1151,8 @@ namespace KerbalAlarmClock
             styleAddXferOriginButton.fixedHeight = 20;
             styleAddXferOriginButton.fontSize = 11;
             styleAddXferOriginButton.alignment = TextAnchor.MiddleCenter;
+            styleAddXferAddAllButton = new GUIStyle(styleAddXferOriginButton);
+            styleAddXferAddAllButton.fixedWidth = 140;
 
             styleContractLabelOffer = new GUIStyle(styleLabel);
             //styleContractLabelOffer.normal.textColor = Color.yellow;
@@ -1140,6 +1167,8 @@ namespace KerbalAlarmClock
             styleAlarmMessageTime.normal.textColor = Color.yellow;
             styleAlarmMessageTimeNoWrap = new GUIStyle(styleAlarmMessageTime);
             styleAlarmMessageTimeNoWrap.wordWrap = false;
+            styleAlarmMessageTimeNoWrapClip = new GUIStyle(styleAlarmMessageTimeNoWrap);
+            styleAlarmMessageTimeNoWrapClip.clipping = TextClipping.Clip;
             styleAlarmMessageAction = new GUIStyle(styleDefLabel);
             styleAlarmMessageAction.stretchWidth = true;
             styleAlarmMessageAction.stretchHeight = true;

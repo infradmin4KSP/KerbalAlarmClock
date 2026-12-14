@@ -403,6 +403,7 @@ namespace KerbalAlarmClock
         public Rect AlarmWindow;
         public int AlarmWindowID = 0;
         public int AlarmWindowHeight = 148;
+        internal float AlarmWindowScale;
         [Persistent] internal Boolean AlarmWindowClosed = false;
 
         //Details of the alarm message

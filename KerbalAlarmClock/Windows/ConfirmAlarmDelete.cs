@@ -29,8 +29,8 @@ namespace KerbalAlarmClock.Windows
         internal void FillWindow(Int32 windowID)
         {
             GUILayout.BeginVertical();
-            GUILayout.Label(Localizer.Format("#LOC_KAC_586"));
-            GUILayout.Label(AlarmToConfirm.Name);
+            GUILayout.Label(Localizer.Format("#LOC_KAC_586"), GUILayout.ExpandWidth(true));
+            GUILayout.Label(AlarmToConfirm.Name, KACResources.styleLabelNoWrapClip, GUILayout.MinWidth(0), GUILayout.ExpandWidth(true));
             GUILayout.Label(AlarmToConfirm.Remaining.ToStringStandard(TimeSpanStringFormatsEnum.IntervalLongTrimYears), KACResources.styleLabelNoWrap);
             
             GUILayout.BeginHorizontal();

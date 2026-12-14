@@ -1,5 +1,21 @@
 Changelog
 
+3.15.0.0
+	Windows, icons and mouse input now follow the game UI scale (80-200%): clicks, hovering, tooltips and drop-down lists work at any scale
+	Child windows open on the left when they do not fit on the right, at any UI scale
+	Window heights now fit their content: no empty space at the bottom, no jumping or flicker when switching tabs, alarm types or scales
+	Fixed many layout issues in the main, Settings, Add and Edit windows: misplaced labels, jumping button rows, shifting text
+	Fixed text wrapped too early at fractional UI scales (80%, 110%, 150% and others)
+	Fixed other UI-related issues
+	Implemented input filtering
+	Fixed a number of localization issues: missing spaces in texts, internal names translated by mistake and other
+	Icon position set with the sliders in Settings is now saved; the Editor icon settings apply to both VAB and SPH
+	Fixed equatorial descending node alarms drifting when their time was recalculated
+	Fixed repeating Ap/Pe alarms: no duplicates, and the alarm margin is kept
+	Fixed alarms losing their stored target when vessels load after the alarms
+	Deleting an alarm no longer unpauses the game
+	Warp Next button now has an icon
+
 3.14.2.7
 	Fixed nullref in editor caused by the new WarpNext button
 
